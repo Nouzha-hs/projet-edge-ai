@@ -32,3 +32,6 @@ Desktop.ini
 
 # Large datasets / local logs
 data/sensor_readings.csv
+fog_server/*.sqlite3
+fog_server/*.sqlite3-shm
+fog_server/*.sqlite3-wal

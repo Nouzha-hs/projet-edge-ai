@@ -1,0 +1,83 @@
+{
+  "experiment_type": "software_simulation",
+  "parcels": [
+    "Chtouka",
+    "Taroudant",
+    "Agadir"
+  ],
+  "network_payload_comparison": {
+    "raw_daily_weather_csv_bytes": 303,
+    "compact_mqtt_payload_bytes": 155,
+    "reduction_percent": 48.8,
+    "scope": "CSV de démonstration de 3 parcelles vs corps JSON MQTT; sans en-têtes réseau"
+  },
+  "latency": {
+    "edge": {
+      "configured_delay_ms": 5,
+      "host_observed_ms": 5.78
+    },
+    "fog": {
+      "configured_delay_ms": 50,
+      "host_observed_ms": 50.98
+    },
+    "cloud": {
+      "configured_delay_ms": 200,
+      "host_observed_ms": 200.3
+    }
+  },
+  "outage_trace": [
+    {
+      "parcel": "Chtouka",
+      "event": "fog_sync",
+      "decision": 1
+    },
+    {
+      "parcel": "Taroudant",
+      "event": "fog_sync",
+      "decision": 1
+    },
+    {
+      "parcel": "Agadir",
+      "event": "fog_sync",
+      "decision": 1
+    },
+    {
+      "parcel": "Chtouka",
+      "event": "internet_cut_cached_edge_decision",
+      "decision": 1,
+      "source_age_s": 30
+    },
+    {
+      "parcel": "Taroudant",
+      "event": "internet_cut_cached_edge_decision",
+      "decision": 1,
+      "source_age_s": 30
+    },
+    {
+      "parcel": "Agadir",
+      "event": "internet_cut_cached_edge_decision",
+      "decision": 1,
+      "source_age_s": 30
+    },
+    {
+      "parcel": "Chtouka",
+      "event": "fog_resync",
+      "decision": 1
+    },
+    {
+      "parcel": "Taroudant",
+      "event": "fog_resync",
+      "decision": 1
+    },
+    {
+      "parcel": "Agadir",
+      "event": "fog_resync",
+      "decision": 1
+    }
+  ],
+  "limitations": [
+    "latence configurée et observée sur le PC; pas une mesure STM32/Internet",
+    "réduction compare uniquement corps JSON; MQTT/TCP/IP headers non inclus",
+    "cache et reprise simulés en mémoire, pas un test de coupure radio réel"
+  ]
+}

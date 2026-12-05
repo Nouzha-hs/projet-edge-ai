@@ -1,372 +1,92 @@
-# 🎓 Slides de Soutenance — Projet Edge AI
-## "Prédiction des besoins en irrigation par IA à l'Edge"
-### Région du Souss-Massa, Maroc | STM32 Nucleo-F401RE + TinyML + Fog Computing
-
----
-
-> **Format conseillé :** 12 slides | 15–20 minutes de présentation
-> **Outils :** PowerPoint / Google Slides / Canva
-> **Graphiques :** dans `docs/schemas/` — à insérer directement
-
----
-
-## ═══════════════════════════════════
-## SLIDE 1 — TITRE / COUVERTURE
-## ═══════════════════════════════════
-
-### Titre principal :
-**"Prédiction des besoins en irrigation par Intelligence Artificielle à l'Edge"**
-
-### Sous-titre :
-Système embarqué TinyML sur STM32 Nucleo-F401RE avec Fog Computing MQTT
-
-### Infos :
-- **Zone d'étude :** Région du Souss-Massa (Maroc) — 30.42°N, 8.87°O
-- **Dataset :** Données climatiques réelles Copernicus ERA5 (2023–2024, 731 jours)
-- **Équipe :** [Membre 1 — Prénom NOM] | [Membre 2 — Prénom NOM] | [Membre 3 — Prénom NOM]
-- **Date :** Décembre 2026
-
-### Visuel suggéré :
-> Image de la région du Souss + logo STM32 + icône IA
-
----
-
-## ═══════════════════════════════════
-## SLIDE 2 — PROBLÉMATIQUE & OBJECTIFS
-## ═══════════════════════════════════
-
-### Titre : "Problématique et Objectifs"
-
-### Problématique (côté gauche) :
-> **Le secteur agricole consomme 85% de l'eau douce au Maroc**
->
-> La région du Souss-Massa est particulièrement touchée par le stress hydrique :
-> - ET₀ moyen : **5.2 mm/jour** (très aride)
-> - Irrigation traditionnelle : basée sur calendriers fixes → gaspillage
-> - Nécessité d'une décision **locale, rapide, autonome**
-
-### Objectifs (côté droit) :
-✅ Développer un firmware d'IA embarqué sur **STM32 Nucleo-F401RE**
-✅ Entraîner un modèle **TinyML** sur données réelles **Copernicus ERA5**
-✅ Simuler une architecture **Edge + Fog** (MQTT / Node-RED)
-✅ Prouver des **économies d'eau mesurables** (seuil fixe vs Edge AI)
+# Présentation de soutenance — Projet Edge AI / Fog Computing
 
-### Visuel suggéré :
-> Carte du Souss + graphique stress hydrique Maroc
+## 1. Problématique et objectif
 
----
+- Irrigation dans le Souss-Massa : décider localement avec des ressources limitées.
+- Objectif du prototype : embarquer sur STM32 une décision compacte inspirée d'une règle agronomique, puis illustrer la supervision Fog.
+- Périmètre : démonstrateur pédagogique, pas un dispositif agronomique homologué.
 
-## ═══════════════════════════════════
-## SLIDE 3 — ARCHITECTURE GLOBALE DU SYSTÈME
-## ═══════════════════════════════════
+## 2. Architecture Edge–Fog–Cloud
 
-### Titre : "Architecture du Système"
+- **Edge** : STM32 Nucleo-F401RE, inférence locale et maintien d'une décision avec la dernière valeur disponible.
+- **Fog** : passerelle locale simulée pour synchroniser plusieurs parcelles et condenser les données vers un message MQTT.
+- **Cloud** : couche non implémentée dans ce prototype.
+- Relier les choix au cours : latence, bande passante, continuité hors ligne et placement du calcul.
 
-### Schéma en 3 couches (à dessiner ou insérer) :
+## 3. Provenance et préparation des données
 
-```
-┌─────────────────────────────────────────────────────────┐
-│                    COUCHE EDGE (STM32)                   │
-│  Capteurs → ADC → Modèle TinyML → Décision → Pompe      │
-│           ARM Cortex-M4 @ 84 MHz                        │
-└─────────────────────────┬───────────────────────────────┘
-                          │ UART → ESP32 → WiFi
-┌─────────────────────────▼───────────────────────────────┐
-│                   COUCHE FOG (PC Local)                  │
-│       Broker MQTT (Mosquitto) → Node-RED → Dashboard    │
-└─────────────────────────┬───────────────────────────────┘
-                          │ API REST
-┌─────────────────────────▼───────────────────────────────┐
-│                   COUCHE CLOUD (optionnel)               │
-│        Stockage historique + retraining modèle          │
-└─────────────────────────────────────────────────────────┘
-```
+- Open-Meteo Historical Weather API, endpoint Archive API, paramètre `models=era5` : réanalyse ERA5 via Open-Meteo, sans téléchargement direct depuis le CDS.
+- 3 653 jours, du 1 janvier 2015 au 31 décembre 2024, point 30.42°N, −8.87°; fuseau Africa/Casablanca.
+- Variables quotidiennes : températures moyenne/max/min, humidité relative moyenne, pluie, ET₀ de l'API, vent maximal à 10 m et rayonnement solaire.
+- Détails de collecte et SHA-256 : `data/dataset_metadata.json`.
 
-### Points clés à mentionner à l'oral :
-- **Décision locale sur STM32** : pas besoin de réseau pour décider
-- **Latence : 0.183 µs** → décision quasi-instantanée
-- **Fallback sécurisé** : watchdog coupe la pompe si capteur défaillant
+## 4. Définition de la cible : distiller une règle
 
----
-
-## ═══════════════════════════════════
-## SLIDE 4 — DONNÉES : COPERNICUS ERA5 (Membre 2)
-## ═══════════════════════════════════
-
-### Titre : "Dataset — Données Climatiques Réelles Copernicus ERA5"
-
-### Contenu :
-
-| Paramètre | Valeur |
-|-----------|--------|
-| **Source** | Copernicus Climate Data Store (ERA5) |
-| **Zone** | Souss-Massa — 30.42°N, 8.87°O |
-| **Période** | 01/01/2023 → 31/12/2024 |
-| **Durée** | **731 jours** de données quotidiennes |
-| **Variables** | Température (°C), Humidité relative (%), Vent (m/s), Radiation solaire (MJ/m²) |
-| **Variable cible** | ET₀ FAO-56 Penman-Monteith (mm/jour) |
-| **Label** | `water_required` ∈ {0, 1} |
-
-### Formule ET₀ (FAO-56 Penman-Monteith) :
-> ET₀ est calculé selon la norme internationale FAO-56.
-> Label : `1` si `Kc × ET₀ − P_eff > 0` (avec Kc = 0.85, P_eff = pluie efficace)
-
-### Statistiques du dataset Souss :
-- **86.6%** des jours → irrigation requise (climat très aride)
-- **13.4%** des jours → repos (pluies ou ET₀ faible)
-- ET₀ moyen : **5.2 mm/jour**
-
----
-
-## ═══════════════════════════════════
-## SLIDE 5 — MODÉLISATION ML (Membre 2)
-## ═══════════════════════════════════
-
-### Titre : "Modélisation IA — Entraînement TinyML"
-
-### Pipeline ML :
-```
-Données CSV (731j) → Nettoyage → Split 75/25 → Entraînement → Évaluation → Export C Header
-```
-
-### Modèles entraînés :
-
-| Modèle | Précision | Taille mémoire | Déployable STM32 ? |
-|--------|-----------|----------------|---------------------|
-| **Arbre de Décision** | **96.72%** | ~100 bytes | ✅ OUI (choisi) |
-| Random Forest | 97.27% | ~8 Ko | ⚠️ Trop lourd |
-| MLP (Réseau dense) | 97.27% | ~12 Ko | ⚠️ Trop lourd |
-
-### Pourquoi l'Arbre de Décision ?
-- **Contrainte STM32 :** Flash limité, zéro malloc
-- **Précision suffisante :** 96.72% sur données réelles
-- **Conversion C directe :** `if/else` → pas de bibliothèque ML nécessaire
-
-### 📊 Insérer ici : `docs/schemas/slide_comparaison_modeles.png`
-
----
-
-## ═══════════════════════════════════
-## SLIDE 6 — RÉSULTATS ML : MATRICE DE CONFUSION (Membre 2)
-## ═══════════════════════════════════
-
-### Titre : "Évaluation du Modèle — Matrice de Confusion"
-
-### 📊 Insérer ici : `docs/schemas/slide_matrice_confusion_dt.png`
-
-### Analyse des résultats :
-
-| Métrique | Classe 0 (Pas d'arrosage) | Classe 1 (Arrosage requis) |
-|----------|--------------------------|---------------------------|
-| **Précision** | 62% | 98% |
-| **Rappel** | 62% | 98% |
-| **F1-Score** | 62% | 98% |
-
-### Interprétation :
-> Le modèle est **très performant sur la classe majoritaire** (arrosage requis = 94.5% des cas dans le Souss).
-> Les 6 erreurs sur 183 échantillons test sont acceptables pour un système d'irrigation.
-> **Faux positifs = légère sur-irrigation** (inoffensif) | **Faux négatifs = manque d'arrosage** (3 cas)
-
----
-
-## ═══════════════════════════════════
-## SLIDE 7 — ARCHITECTURE FIRMWARE STM32 ★ (Membre 1)
-## ═══════════════════════════════════
-
-### Titre : "Firmware STM32 — Architecture Edge AI"
-
-### Couches du firmware (à représenter verticalement) :
-
-```
-┌──────────────────────────────────────────┐
-│          APPLICATION LAYER               │
-│   Boucle principale : lire capteur       │
-│   → appel TinyML → activer pompe        │
-├──────────────────────────────────────────┤
-│          TINYML INFERENCE LAYER          │
-│   tinyml_model_souss.h                  │
-│   Arbre de décision en C (if/else)      │
-│   Entrées : T, RH, Vent, Rad, ET₀      │
-├──────────────────────────────────────────┤
-│          WATCHDOG SECURITY LAYER         │
-│   simulate_continuous_watchdog.py       │
-│   Coupe-circuit 30s max anti-noyade     │
-├──────────────────────────────────────────┤
-│          HAL / DRIVERS STM32             │
-│   ADC, I2C, UART, GPIO                  │
-└──────────────────────────────────────────┘
-     ▼ Compilé avec arm-none-eabi-gcc 14.3
-```
-
-### Boucle d'inférence principale :
-```c
-// Chaque 1 seconde :
-float et0 = calculer_et0(T, RH, vent, radiation);
-int decision = tinyml_predict(T, RH, vent, radiation, et0);
-if (decision == 1) {
-    GPIO_SET(POMPE_PIN);   // Activer pompe
-    watchdog_reset();      // Renouveler le bail (30s max)
-} else {
-    GPIO_RESET(POMPE_PIN); // Couper pompe
-}
-```
-
----
-
-## ═══════════════════════════════════
-## SLIDE 8 — SIMULATION & WATCHDOG ★ (Membre 1)
-## ═══════════════════════════════════
-
-### Titre : "Simulation STM32 — Validation & Sécurité Watchdog"
-
-### Partie A — Simulation 5 scénarios du Souss :
-
-| Scénario | Conditions | Décision IA | Latence |
-|----------|-----------|-------------|---------|
-| Canicule d'Été (Taroudant) | T=38.5°C, RH=20%, ET₀=7.8 | ✅ POMPE ON | 0.202 µs |
-| Hiver Humide (Janvier) | T=16°C, RH=85%, ET₀=1.8 | ⛔ POMPE OFF | 0.155 µs |
-| Printemps Maraîcher | T=25°C, RH=52%, ET₀=4.6 | ✅ POMPE ON | 0.202 µs |
-| Épisode de Chergui | T=42°C, RH=12%, ET₀=9.2 | ✅ POMPE ON | 0.202 µs |
-| Automne Tempéré | T=19.5°C, RH=68%, ET₀=2.3 | ⛔ POMPE OFF | 0.155 µs |
-
-**Résultat : 5/5 scénarios CONFORMES (100% de précision)**
-
-### Partie B — Simulation continue 731 jours :
-- **633 jours** : irrigation active (86.6%)
-- **98 jours** : repos (13.4%)
-- **Jour 200** : Panne capteur injectée (T=48°C, ET₀=12.0)
-  - → **Watchdog DÉCLENCHÉ** ✅
-  - → Pompe coupée automatiquement après 30s max
-  - → Risque d'inondation : **0%**
-
----
-
-## ═══════════════════════════════════
-## SLIDE 9 — MÉTRIQUES OFFICIELLES STM32 ★ (Membre 1)
-## ═══════════════════════════════════
-
-### Titre : "Métriques Embarquées Officielles — ARM Cortex-M4"
+- `water_required = 1` si `max(0, 0.85 × ET₀ − pluie efficace) ≥ 2 mm/jour`.
+- Les labels sont générés par cette règle, pas par des observations de culture ou de sol.
+- L'objectif ML est la **fidélité de l'arbre à la règle** et sa compacité sur STM32.
 
-### 📊 Insérer ici : `docs/schemas/slide_metriques_stm32.png`
+## 5. Évaluation temporelle
 
-### Tableau des métriques (compilateur arm-none-eabi-gcc 14.3) :
+- Split chronologique 80/20 : entraînement jusqu'au 31-12-2022, test 2023–2024 (731 jours).
+- Test : 35 labels 0 et 696 labels 1. Arbre : accuracy 0.993, balanced accuracy 0.996, macro-F1 0.965; matrice `[[35,0],[5,691]]`.
+- Baseline majoritaire : accuracy 0.952, balanced accuracy 0.500; règle directe : 100 % par construction de la cible.
+- Validation complémentaire : leave-one-year-out. Les résultats complets sont dans `ai_model/evaluation_souss.json`.
 
-| Métrique | Valeur mesurée | Contrainte projet | Statut |
-|----------|---------------|-------------------|--------|
-| **Flash utilisé** | **100 bytes** | < 2 048 bytes (2 Ko) | ✅ |
-| **RAM dynamique** | **0 octet** | 0 malloc (RTOS-safe) | ✅ |
-| **Latence inférence** | **0.183 µs** | < 1 µs | ✅ |
-| **Cycles CPU** | **15.4 cycles** | @ 84 MHz Cortex-M4 | ✅ |
-| **Watchdog** | **30s max** | Coupe-circuit actif | ✅ |
+## 6. Limite de fuite de cible
 
-### Commande officielle utilisée :
-```bash
-arm-none-eabi-gcc -mcpu=cortex-m4 -mfpu=fpv4-sp-d16 -mfloat-abi=hard
-  -O2 -fno-common -ffunction-sections stm32_inference_cortex_m4.c
-  → text=100 bytes | data=0 | bss=0
-```
+- ET₀ et pluie efficace sont inclus dans les entrées tout en servant à calculer la cible : le modèle peut retrouver directement la règle.
+- Ablation sans ces deux entrées : accuracy 0.934, balanced accuracy 0.871, macro-F1 0.752 (test 2023–2024).
+- Les coûts FN=10 / FP=1 sont des points relatifs illustratifs, pas des coûts d'eau ni des dirhams validés.
 
-### Message clé à l'oral :
-> *"Notre modèle TinyML occupe seulement 100 bytes de Flash, soit 0.019% de la mémoire disponible sur STM32F401RE. La décision d'irrigation prend 0.183 microsecondes — 273 fois plus rapide qu'une requête Cloud."*
+## 7. Modèles comparés
 
----
+| Modèle | Accuracy | Balanced accuracy | Macro-F1 | Rôle |
+|---|---:|---:|---:|---|
+| Arbre TinyML | 0.993 | 0.996 | 0.965 | Export C/int8 pour STM32 |
+| Forêt aléatoire | 0.993 | 0.996 | 0.965 | Comparateur Python |
+| MLP | 0.995 | 0.984 | 0.971 | Comparateur Python |
 
-## ═══════════════════════════════════
-## SLIDE 10 — COMPARAISON EDGE vs CLOUD ★ (Membre 1)
-## ═══════════════════════════════════
+Ces scores classifient la même cible dérivée de la règle; les comparateurs ne sont pas déployés dans le firmware.
 
-### Titre : "Edge AI vs Cloud AI — Pourquoi Embarqué ?"
+## 8. Quantification et équivalence
 
-### Tableau comparatif :
+- 15 nœuds; estimation tableau compact : 120 octets avec seuils float, 75 octets en int8 (hors code machine, runtime, pile et alignement).
+- Sur le CSV, 3 648/3 653 décisions identiques entre arbre flottant et int8 (99.863 %).
+- Test C/Python : 522 vecteurs × 6 caractéristiques; 0 différence de quantification et 0 différence de prédiction.
+- Cette parité vérifie l'export, pas la qualité agronomique du label.
 
-| Critère | Edge AI (STM32) | Cloud AI |
-|---------|-----------------|----------|
-| **Latence décision** | **0.183 µs** | 50–200 ms |
-| **Connexion Internet** | ❌ Non requise | ✅ Obligatoire |
-| **Consommation** | ~mW | Serveur distant |
-| **Coût infrastructure** | ~15€ (STM32) | ~50€/mois |
-| **Sécurité données** | ✅ Locale | ⚠️ Envoi cloud |
-| **Fonctionnement hors-ligne** | ✅ OUI | ❌ NON |
-| **Mise à jour modèle** | Reflash UART | API REST |
+## 9. Validation sur carte STM32
 
-### Conclusion visuelle :
-> **Pour l'agriculture en zone isolée (Souss-Massa) :**
-> L'Edge AI est **indispensable** — pas de 4G fiable dans les plaines agricoles !
+- NUCLEO-F401RE, horloge 84 MHz, configuration Debug; capture de débogueur archivée dans `docs/capture_stm32_dwt_int8.png`.
+- `test_done=1`, erreurs de quantification = 0, erreurs de prédiction = 0.
+- Inférence : 55 cycles moyens / 65 maximum, soit environ 0.655 / 0.774 µs.
+- Préparation + quantification + inférence : 676 / 730 cycles, soit environ 8.05 / 8.69 µs.
+- Tailles du firmware de banc complet : Debug 25 020 B Flash et 1 680 B RAM statique; Release 21 416 B Flash et 1 680 B RAM statique. Les vecteurs et le banc sont inclus; ce n'est pas la taille du seul modèle.
 
----
+## 10. Démonstration Edge/Fog
 
-## ═══════════════════════════════════
-## SLIDE 11 — BENCHMARK : ÉCONOMIES D'EAU (Membre 3)
-## ═══════════════════════════════════
+- Trois parcelles fictives : Chtouka, Taroudant et Agadir.
+- Exemple de transport : extrait CSV 303 B, corps MQTT compact 155 B, réduction calculée 48.8 %; en-têtes de protocoles exclus.
+- Coupure, décision Edge depuis le cache, retour et resynchronisation sont simulés en mémoire.
+- Délais configurés Edge/Fog/Cloud : 5/50/200 ms; ce ne sont pas des mesures de latence réseau réel.
 
-### Titre : "Benchmark — Économies d'Eau : Seuil Fixe vs Edge AI"
+## 11. Benchmark hydrique simulé
 
-### 📊 Insérer ici : `docs/schemas/slide_benchmark_eau_365jours.png`
+- 90 jours × 10 graines; météo, sol et pompe synthétiques.
+- Stratégies : horaire fixe, seuil d'humidité, règle directe, Edge ET₀ et TinyML.
+- Eau en m³/ha, jours de stress, arrosages et moyenne ± écart-type. Le prix par défaut de l'eau (1 MAD/m³) est hypothétique.
 
-### Résultats sur simulation 365 jours (Souss, ERA5) :
+| Scénario | TinyML : eau (m³/ha) | Règle : eau (m³/ha) | Stress TinyML / règle (jours) |
+|---|---:|---:|---:|
+| Sécheresse | 5 040 ± 0 | 5 040 ± 0 | 0 / 0 |
+| Chergui | 8 206 ± 19 | 8 206 ± 19 | 0.5 / 0 |
+| Pluie | 50 ± 100.3 | 50 ± 100.3 | 1.8 / 1.8 |
 
-| Système | Consommation annuelle | Cycles pompe |
-|---------|----------------------|--------------|
-| **Seuil fixe** (arrosage calendaire) | **4 305 L** | Fixe (tous les jours) |
-| **Edge AI TinyML** | **2 914 L** | Adaptatif selon ET₀ |
-| **💧 Économie** | **1 391 L (32.3%)** | — |
+Le contrôleur commun enchaîne des impulsions de 30 minutes jusqu'à 40 % d'humidité simulée (fenêtre 04:00–08:00; secours sous 20 %). Cela permet de comparer la décision TinyML et la règle directe avec le même actionneur simulé. Le benchmark ne démontre pas d'économie de terrain; l'horaire fixe sous-arrose en sécheresse.
 
-### Impact à l'échelle agricole :
-> Pour une exploitation de 10 hectares dans le Souss :
-> - Économie estimée : **~139 000 L/an/ha** = **139 m³/ha/an**
-> - Réduction des coûts de pompage : ~**30%**
+## 12. Conclusion et limites restantes
 
-### Architecture Fog (Membre 3) :
-- Broker MQTT : Mosquitto (port 1883)
-- Dashboard : Node-RED
-- Données temps réel via ESP32 → WiFi → PC local
-
----
-
-## ═══════════════════════════════════
-## SLIDE 12 — CONCLUSION & PERSPECTIVES
-## ═══════════════════════════════════
-
-### Titre : "Conclusion & Perspectives"
-
-### Ce que nous avons réalisé :
-
-✅ **Firmware TinyML** embarqué sur STM32 (ARM Cortex-M4)
-- Flash : 100 bytes | RAM : 0 heap | Latence : 0.183 µs
-
-✅ **Dataset réel Copernicus ERA5** (731 jours, Souss-Massa)
-- ET₀ FAO-56 Penman-Monteith intégré
-
-✅ **Modèle ML** entraîné et déployé (96.72% accuracy)
-- Arbre de décision exporté en C header
-
-✅ **Watchdog sécurité** validé sur 731 jours
-- 1 incident maîtrisé, risque inondation = 0%
-
-✅ **Économie d'eau prouvée : 32.3%** vs seuil fixe
-
----
-
-### Perspectives :
-- 🔄 Retraining automatique via pipeline Fog → Cloud
-- 📡 Intégration LoRaWAN pour zones sans WiFi
-- 🌱 Extension à d'autres cultures (Kc variable selon stade)
-- 🔋 Alimentation solaire autonome (faible consommation STM32)
-
----
-
-### Message final :
-> *"Ce projet démontre qu'une IA embarquée de 100 bytes peut gérer l'irrigation d'une ferme entière, sans Cloud, sans Internet, avec 32% d'eau économisée. C'est le futur de l'agriculture intelligente dans les régions arides comme le Souss-Massa."*
-
----
-
-## 📌 PLAN DE PRÉSENTATION ORAL (20 minutes)
-
-| Durée | Slide | Présentateur |
-|-------|-------|-------------|
-| 2 min | 1–2 | **Membre 1** (intro + problématique) |
-| 3 min | 3 | **Membre 1** (architecture globale) |
-| 4 min | 4–6 | **Membre 2** (données + ML) |
-| 5 min | 7–10 | **Membre 1** (firmware + métriques) |
-| 3 min | 11 | **Membre 3** (benchmark + fog) |
-| 3 min | 12 | **Tous** (conclusion + questions) |
+- Réalisé : provenance traçable, évaluation de fidélité temporelle, export int8, parité C/Python, test Nucleo, démonstrations Fog et benchmark multi-scénarios.
+- À réaliser avant une revendication agricole : comparaison à des mesures terrain, validation agronomique des paramètres, version de production mesurée sans code/vecteurs de test, test physique du watchdog/pompe et coupure réseau réelle.
+- Message de conclusion : l'intérêt démontré est l'exécution locale compacte et la continuité illustrée en simulation; un gain réel d'eau reste à mesurer.

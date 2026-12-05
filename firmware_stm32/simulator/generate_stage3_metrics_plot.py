@@ -4,7 +4,7 @@
 Produit les visuels officiels pour les Slides 7, 8 et 9 de la soutenance :
 - Chronologie des 731 jours dans le Souss (Température, ET0, Déclenchements pompe)
 - Zoom sur l'incident maîtrisé par le Watchdog au jour 200
-- Graphique comparatif des métriques matérielles (Flash, RAM, Latence Edge vs Cloud)
+- Carte de saisie des métriques Flash/RAM/latence à relever sur la cible
 """
 
 import os
@@ -12,6 +12,7 @@ import sys
 import pandas as pd
 import numpy as np
 import matplotlib.pyplot as plt
+from tinyml_runtime import load_model, predict
 
 DATA_PATH = os.path.join(os.path.dirname(__file__), "..", "..", "data", "copernicus_souss_climate_data.csv")
 OUTPUT_PLOT_1 = os.path.join(os.path.dirname(__file__), "..", "..", "docs", "schemas", "stm32_watchdog_timeline_souss.png")
@@ -29,6 +30,7 @@ def generate_step3_visuals():
         return
 
     df = pd.read_csv(DATA_PATH)
+    model = load_model()
     n = len(df)
     days = np.arange(n)
 
@@ -37,23 +39,19 @@ def generate_step3_visuals():
     FAULT_DAY = 200
 
     for idx, row in df.iterrows():
-        t = row["temp_mean_c"]
-        et0 = row["et0_fao_mm"]
-        h = row["humidity_mean_pct"]
-        
+        values = {
+            "temp_mean_c": row["temp_mean_c"],
+            "humidity_mean_pct": row["humidity_mean_pct"],
+            "wind_speed_max_ms": row["wind_speed_max_ms"],
+            "solar_radiation_mj": row["solar_radiation_mj"],
+            "et0_fao_mm": row["et0_fao_mm"],
+            "p_eff_mm": row["p_eff_mm"],
+        }
         if idx == FAULT_DAY:
-            t = 48.0
-            et0 = 12.0
-            
-        # Modèle Souss
-        if et0 <= 2.35:
-            dec = 0
-        elif et0 >= 3.80:
-            dec = 1
-        elif h <= 55.0 or t >= 22.0:
-            dec = 1
-        else:
-            dec = 0
+            values["temp_mean_c"] = 48.0
+            values["et0_fao_mm"] = 12.0
+
+        dec, _ = predict(model, values)
         pump_decisions.append(dec)
 
     pump_decisions = np.array(pump_decisions)
@@ -67,14 +65,14 @@ def generate_step3_visuals():
     ax1.plot(days, df["temp_mean_c"], color="#f59e0b", label="Température Moyenne (°C)", alpha=0.85, linewidth=1.2)
     ax1.plot(days, df["et0_fao_mm"] * 4.0, color="#ef4444", label="Évapotranspiration ET0 (x4 échelle)", linewidth=1.4)
     ax1.set_ylabel("Conditions Météo", fontweight="bold", fontsize=10)
-    ax1.set_title("Validation Continue du Firmware STM32 sur 731 Jours (Souss-Massa 2023-2024)", fontweight="bold", fontsize=12)
+    ax1.set_title("Simulation du modèle exporté sur le CSV météo", fontweight="bold", fontsize=12)
     ax1.grid(True, linestyle=":", alpha=0.6)
     ax1.legend(loc="upper left")
 
     # Décisions Pompe et Alerte Watchdog
     ax2.plot(days, pump_decisions, color="#10b981", label="État Pompe Prédit (1=ON, 0=OFF)", linewidth=1.0)
-    ax2.scatter([FAULT_DAY], [1], color="#dc2626", s=140, zorder=5, label="Jour 200 : Panne Capteur Détectée")
-    ax2.annotate("COUPURE SÉCURITÉ\nWatchdog (30s max)", xy=(FAULT_DAY, 1), xytext=(FAULT_DAY + 35, 0.65),
+    ax2.scatter([FAULT_DAY], [pump_decisions[FAULT_DAY]], color="#dc2626", s=140, zorder=5, label="Scénario de panne injecté (simulation)")
+    ax2.annotate("Valeurs de capteur\nmodifiées dans la simulation", xy=(FAULT_DAY, pump_decisions[FAULT_DAY]), xytext=(FAULT_DAY + 35, 0.65),
                  arrowprops=dict(facecolor="#dc2626", shrink=0.08, width=2, headwidth=8),
                  fontweight="bold", color="#dc2626", fontsize=9.5,
                  bbox=dict(boxstyle="round,pad=0.4", fc="#fee2e2", ec="#ef4444", lw=1.2))
@@ -90,43 +88,26 @@ def generate_step3_visuals():
     plt.tight_layout()
     plt.savefig(OUTPUT_PLOT_1)
     plt.close()
-    print(f"[OK] Graphique Chronologie & Watchdog généré : {OUTPUT_PLOT_1}")
+    print(f"[OK] Chronologie simulée générée : {OUTPUT_PLOT_1}")
 
     # ---------------------------------------------------------
     # GRAPHIQUE 2 : MÉTRIQUES MATÉRIELLES EMBARQUÉES (SLIDE 9)
     # ---------------------------------------------------------
     fig, (ax_mem, ax_lat) = plt.subplots(1, 2, figsize=(11, 4.2), dpi=200)
 
-    # Flash STM32
-    categories_flash = ["Modèle TinyML\n(C pur)", "Mémoire Flash\nDisponible"]
-    val_flash = [0.1, 512.0] # 100 octets = 0.1 Ko
-    colors_f = ["#10b981", "#cbd5e1"]
-    b1 = ax_mem.bar(categories_flash, val_flash, color=colors_f, edgecolor="#334155", width=0.45)
-    ax_mem.set_ylabel("Taille Mémoire Flash (Ko)", fontweight="bold")
-    ax_mem.set_title("Empreinte Flash STM32 (Nucleo-F401RE)", fontweight="bold")
-    ax_mem.set_yscale("log")
-    ax_mem.grid(axis="y", linestyle=":", alpha=0.6)
-    ax_mem.text(0, 0.15, "100 octets\n(0.019%)", ha="center", va="bottom", fontweight="bold", color="#047857")
-    ax_mem.text(1, 530, "512 Ko", ha="center", va="bottom", fontweight="bold")
-
-    # Latence Edge vs Cloud
-    categories_lat = ["Inférence Edge\n(STM32 Cortex-M4)", "Inférence Cloud\n(Serveur distant)"]
-    val_lat = [0.000183, 350.0] # en millisecondes (0.183 µs vs 350 ms)
-    colors_l = ["#0284c7", "#ef4444"]
-    b2 = ax_lat.bar(categories_lat, val_lat, color=colors_l, edgecolor="#334155", width=0.45)
-    ax_lat.set_ylabel("Latence de Décision (ms - échelle log)", fontweight="bold")
-    ax_lat.set_title("Comparatif de Latence : Edge vs Cloud", fontweight="bold")
-    ax_lat.set_yscale("log")
-    ax_lat.grid(axis="y", linestyle=":", alpha=0.6)
-    ax_lat.text(0, 0.0003, "0.183 µs\n(Instantané)", ha="center", va="bottom", fontweight="bold", color="#0369a1")
-    ax_lat.text(1, 380, "350 ms\n(Latence réseau)", ha="center", va="bottom", fontweight="bold", color="#b91c1c")
+    ax_mem.axis("off")
+    ax_lat.axis("off")
+    ax_mem.text(0.5, 0.58, "Flash / RAM", ha="center", fontsize=16, fontweight="bold")
+    ax_mem.text(0.5, 0.40, "À relever depuis le fichier .map\ndu build STM32", ha="center", fontsize=12)
+    ax_lat.text(0.5, 0.58, "Latence DWT", ha="center", fontsize=16, fontweight="bold")
+    ax_lat.text(0.5, 0.40, "À mesurer sur la carte\navec répétitions", ha="center", fontsize=12)
 
     plt.tight_layout()
     plt.savefig(OUTPUT_PLOT_2)
     plt.close()
-    print(f"[OK] Graphique Métriques Matérielles généré : {OUTPUT_PLOT_2}")
+    print(f"[OK] Carte de mesures à compléter générée : {OUTPUT_PLOT_2}")
 
-    print("\n[SUCCÈS] Étape 3 terminée ! Tous les visuels pour votre soutenance sont prêts.")
+    print("\nVisuels de simulation générés ; aucune métrique matérielle n'est simulée.")
 
 if __name__ == "__main__":
     generate_step3_visuals()

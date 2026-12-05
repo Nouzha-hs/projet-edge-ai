@@ -1,7 +1,7 @@
 /**
  * @file tinyml_model_souss.h
- * @brief Modèle TinyML pour la région du SOUSS (Données Copernicus ERA5 / FAO-56)
- * @details Généré pour STM32 Nucleo-F401RE (0 allocation dynamique, exécution < 1 µs)
+ * @brief Arbre de décision pour le Souss, généré depuis le CSV météo.
+ * @details Métriques de latence et mémoire à relever sur STM32.
  */
 
 #ifndef TINYML_MODEL_SOUSS_H_
@@ -10,42 +10,38 @@
 #include <stdint.h>
 
 /**
- * Prédit le besoin d'arrosage dans la région du Souss
- * @param temp_mean_c
- * @param humidity_mean_pct
- * @param wind_speed_max_ms
- * @param solar_radiation_mj
- * @param et0_fao_mm
- * @return uint8_t 1 = Arrosage Requis, 0 = Pas d'arrosage
+ * @return 1 si irrigation requise, 0 sinon
  */
-static inline uint8_t tinyml_predict_souss_irrigation(float temp_mean_c, float humidity_mean_pct, float wind_speed_max_ms, float solar_radiation_mj, float et0_fao_mm) {
-    if (et0_fao_mm <= 2.5950f) {
-        if (humidity_mean_pct <= 71.5000f) {
-            return 1;
-        } else {
-            return 0;
-        }
-    } else {
-        if (wind_speed_max_ms <= 28.3500f) {
-            if (humidity_mean_pct <= 76.0000f) {
-                if (temp_mean_c <= 16.0500f) {
-                    return 1;
-                } else {
-                    return 1;
-                }
+static inline uint8_t tinyml_predict_souss_irrigation(
+    float temp_mean_c, float humidity_mean_pct, float wind_speed_max_ms,
+    float solar_radiation_mj, float et0_fao_mm, float p_eff_mm) {
+    if (humidity_mean_pct <= 65.5000f) {
+        if (p_eff_mm <= 0.8400f) {
+            if (et0_fao_mm <= 2.3450f) {
+                return 0;
             } else {
                 return 1;
             }
         } else {
-            if (et0_fao_mm <= 4.6300f) {
+            if (et0_fao_mm <= 4.3400f) {
                 return 0;
             } else {
-                if (wind_speed_max_ms <= 31.8500f) {
+                return 0;
+            }
+        }
+    } else {
+        if (et0_fao_mm <= 4.5950f) {
+            if (et0_fao_mm <= 2.3450f) {
+                return 0;
+            } else {
+                if (p_eff_mm <= 0.8400f) {
                     return 1;
                 } else {
-                    return 1;
+                    return 0;
                 }
             }
+        } else {
+            return 1;
         }
     }
 }

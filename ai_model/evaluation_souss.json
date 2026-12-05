@@ -1,0 +1,567 @@
+{
+  "data_source": [
+    "open_meteo_archive_api"
+  ],
+  "dataset_sha256": "da6fd5d0b9523069bd93998223d8e237c13ec138e2bd2c945aa0c1ca2a18d2c1",
+  "n_rows": 3653,
+  "date_start": "2015-01-01",
+  "date_end": "2024-12-31",
+  "features": [
+    "temp_mean_c",
+    "humidity_mean_pct",
+    "wind_speed_max_ms",
+    "solar_radiation_mj",
+    "et0_fao_mm",
+    "p_eff_mm"
+  ],
+  "target": "water_required",
+  "split": "chronological_80_20",
+  "train_rows": 2922,
+  "test_rows": 731,
+  "test_date_start": "2023-01-01",
+  "test_date_end": "2024-12-31",
+  "baseline_majoritaire": {
+    "accuracy": 0.9521203830369357,
+    "balanced_accuracy": 0.5,
+    "macro_f1": 0.48773651016117725,
+    "confusion_matrix_labels_0_1": [
+      [
+        0,
+        35
+      ],
+      [
+        0,
+        696
+      ]
+    ],
+    "per_class": {
+      "pas_arrosage": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "support": 35
+      },
+      "arrosage": {
+        "precision": 0.9521203830369357,
+        "recall": 1.0,
+        "f1": 0.9754730203223545,
+        "support": 696
+      }
+    }
+  },
+  "decision_tree": {
+    "accuracy": 0.9931600547195623,
+    "balanced_accuracy": 0.9964080459770115,
+    "macro_f1": 0.9648642153328526,
+    "confusion_matrix_labels_0_1": [
+      [
+        35,
+        0
+      ],
+      [
+        5,
+        691
+      ]
+    ],
+    "per_class": {
+      "pas_arrosage": {
+        "precision": 0.875,
+        "recall": 1.0,
+        "f1": 0.9333333333333333,
+        "support": 35
+      },
+      "arrosage": {
+        "precision": 1.0,
+        "recall": 0.992816091954023,
+        "f1": 0.996395097332372,
+        "support": 696
+      }
+    }
+  },
+  "comparators": {
+    "random_forest": {
+      "accuracy": 0.9931600547195623,
+      "balanced_accuracy": 0.9964080459770115,
+      "macro_f1": 0.9648642153328526
+    },
+    "mlp": {
+      "accuracy": 0.9945280437756497,
+      "balanced_accuracy": 0.9835591133004926,
+      "macro_f1": 0.9707833733013589
+    }
+  },
+  "interpretation": "Distillation d'une règle agronomique dans un modèle embarqué; les labels sont calculés par règle et ne sont pas des observations terrain.",
+  "direct_rule_reference": {
+    "accuracy": 1.0,
+    "balanced_accuracy": 1.0,
+    "macro_f1": 1.0,
+    "confusion_matrix_labels_0_1": [
+      [
+        35,
+        0
+      ],
+      [
+        0,
+        696
+      ]
+    ],
+    "per_class": {
+      "pas_arrosage": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 35
+      },
+      "arrosage": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 696
+      }
+    }
+  },
+  "decision_tree_error_cost": {
+    "false_negatives_missed_irrigation": 5,
+    "false_positives_extra_irrigation": 0,
+    "assumed_cost_fn_stress_points": 10.0,
+    "assumed_cost_fp_waste_points": 1.0,
+    "weighted_error_cost_points": 50.0
+  },
+  "feature_ablation_without_label_inputs": {
+    "features": [
+      "temp_mean_c",
+      "humidity_mean_pct",
+      "wind_speed_max_ms",
+      "solar_radiation_mj"
+    ],
+    "metrics": {
+      "accuracy": 0.9343365253077975,
+      "balanced_accuracy": 0.8705459770114943,
+      "macro_f1": 0.7515577206298856,
+      "confusion_matrix_labels_0_1": [
+        [
+          28,
+          7
+        ],
+        [
+          41,
+          655
+        ]
+      ],
+      "per_class": {
+        "pas_arrosage": {
+          "precision": 0.4057971014492754,
+          "recall": 0.8,
+          "f1": 0.5384615384615384,
+          "support": 35
+        },
+        "arrosage": {
+          "precision": 0.9894259818731118,
+          "recall": 0.9410919540229885,
+          "f1": 0.9646539027982327,
+          "support": 696
+        }
+      }
+    },
+    "error_cost": {
+      "false_negatives_missed_irrigation": 41,
+      "false_positives_extra_irrigation": 7,
+      "assumed_cost_fn_stress_points": 10.0,
+      "assumed_cost_fp_waste_points": 1.0,
+      "weighted_error_cost_points": 417.0
+    }
+  },
+  "leave_one_year_out": {
+    "2015": {
+      "n_test": 365,
+      "metrics": {
+        "accuracy": 1.0,
+        "balanced_accuracy": 1.0,
+        "macro_f1": 1.0,
+        "confusion_matrix_labels_0_1": [
+          [
+            21,
+            0
+          ],
+          [
+            0,
+            344
+          ]
+        ],
+        "per_class": {
+          "pas_arrosage": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "support": 21
+          },
+          "arrosage": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "support": 344
+          }
+        }
+      },
+      "error_cost": {
+        "false_negatives_missed_irrigation": 0,
+        "false_positives_extra_irrigation": 0,
+        "assumed_cost_fn_stress_points": 10.0,
+        "assumed_cost_fp_waste_points": 1.0,
+        "weighted_error_cost_points": 0.0
+      }
+    },
+    "2016": {
+      "n_test": 366,
+      "metrics": {
+        "accuracy": 1.0,
+        "balanced_accuracy": 1.0,
+        "macro_f1": 1.0,
+        "confusion_matrix_labels_0_1": [
+          [
+            45,
+            0
+          ],
+          [
+            0,
+            321
+          ]
+        ],
+        "per_class": {
+          "pas_arrosage": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "support": 45
+          },
+          "arrosage": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "support": 321
+          }
+        }
+      },
+      "error_cost": {
+        "false_negatives_missed_irrigation": 0,
+        "false_positives_extra_irrigation": 0,
+        "assumed_cost_fn_stress_points": 10.0,
+        "assumed_cost_fp_waste_points": 1.0,
+        "weighted_error_cost_points": 0.0
+      }
+    },
+    "2017": {
+      "n_test": 365,
+      "metrics": {
+        "accuracy": 1.0,
+        "balanced_accuracy": 1.0,
+        "macro_f1": 1.0,
+        "confusion_matrix_labels_0_1": [
+          [
+            25,
+            0
+          ],
+          [
+            0,
+            340
+          ]
+        ],
+        "per_class": {
+          "pas_arrosage": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "support": 25
+          },
+          "arrosage": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "support": 340
+          }
+        }
+      },
+      "error_cost": {
+        "false_negatives_missed_irrigation": 0,
+        "false_positives_extra_irrigation": 0,
+        "assumed_cost_fn_stress_points": 10.0,
+        "assumed_cost_fp_waste_points": 1.0,
+        "weighted_error_cost_points": 0.0
+      }
+    },
+    "2018": {
+      "n_test": 365,
+      "metrics": {
+        "accuracy": 0.9972602739726028,
+        "balanced_accuracy": 0.9895833333333333,
+        "macro_f1": 0.9939494405304601,
+        "confusion_matrix_labels_0_1": [
+          [
+            47,
+            1
+          ],
+          [
+            0,
+            317
+          ]
+        ],
+        "per_class": {
+          "pas_arrosage": {
+            "precision": 1.0,
+            "recall": 0.9791666666666666,
+            "f1": 0.9894736842105264,
+            "support": 48
+          },
+          "arrosage": {
+            "precision": 0.9968553459119497,
+            "recall": 1.0,
+            "f1": 0.9984251968503937,
+            "support": 317
+          }
+        }
+      },
+      "error_cost": {
+        "false_negatives_missed_irrigation": 0,
+        "false_positives_extra_irrigation": 1,
+        "assumed_cost_fn_stress_points": 10.0,
+        "assumed_cost_fp_waste_points": 1.0,
+        "weighted_error_cost_points": 1.0
+      }
+    },
+    "2019": {
+      "n_test": 365,
+      "metrics": {
+        "accuracy": 0.9972602739726028,
+        "balanced_accuracy": 0.9985119047619048,
+        "macro_f1": 0.9907802672459521,
+        "confusion_matrix_labels_0_1": [
+          [
+            29,
+            0
+          ],
+          [
+            1,
+            335
+          ]
+        ],
+        "per_class": {
+          "pas_arrosage": {
+            "precision": 0.9666666666666667,
+            "recall": 1.0,
+            "f1": 0.983050847457627,
+            "support": 29
+          },
+          "arrosage": {
+            "precision": 1.0,
+            "recall": 0.9970238095238095,
+            "f1": 0.9985096870342772,
+            "support": 336
+          }
+        }
+      },
+      "error_cost": {
+        "false_negatives_missed_irrigation": 1,
+        "false_positives_extra_irrigation": 0,
+        "assumed_cost_fn_stress_points": 10.0,
+        "assumed_cost_fp_waste_points": 1.0,
+        "weighted_error_cost_points": 10.0
+      }
+    },
+    "2020": {
+      "n_test": 366,
+      "metrics": {
+        "accuracy": 0.9972677595628415,
+        "balanced_accuracy": 0.9985250737463127,
+        "macro_f1": 0.9901705384718678,
+        "confusion_matrix_labels_0_1": [
+          [
+            27,
+            0
+          ],
+          [
+            1,
+            338
+          ]
+        ],
+        "per_class": {
+          "pas_arrosage": {
+            "precision": 0.9642857142857143,
+            "recall": 1.0,
+            "f1": 0.9818181818181818,
+            "support": 27
+          },
+          "arrosage": {
+            "precision": 1.0,
+            "recall": 0.9970501474926253,
+            "f1": 0.9985228951255538,
+            "support": 339
+          }
+        }
+      },
+      "error_cost": {
+        "false_negatives_missed_irrigation": 1,
+        "false_positives_extra_irrigation": 0,
+        "assumed_cost_fn_stress_points": 10.0,
+        "assumed_cost_fp_waste_points": 1.0,
+        "weighted_error_cost_points": 10.0
+      }
+    },
+    "2021": {
+      "n_test": 365,
+      "metrics": {
+        "accuracy": 1.0,
+        "balanced_accuracy": 1.0,
+        "macro_f1": 1.0,
+        "confusion_matrix_labels_0_1": [
+          [
+            35,
+            0
+          ],
+          [
+            0,
+            330
+          ]
+        ],
+        "per_class": {
+          "pas_arrosage": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "support": 35
+          },
+          "arrosage": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "support": 330
+          }
+        }
+      },
+      "error_cost": {
+        "false_negatives_missed_irrigation": 0,
+        "false_positives_extra_irrigation": 0,
+        "assumed_cost_fn_stress_points": 10.0,
+        "assumed_cost_fp_waste_points": 1.0,
+        "weighted_error_cost_points": 0.0
+      }
+    },
+    "2022": {
+      "n_test": 365,
+      "metrics": {
+        "accuracy": 1.0,
+        "balanced_accuracy": 1.0,
+        "macro_f1": 1.0,
+        "confusion_matrix_labels_0_1": [
+          [
+            25,
+            0
+          ],
+          [
+            0,
+            340
+          ]
+        ],
+        "per_class": {
+          "pas_arrosage": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "support": 25
+          },
+          "arrosage": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "support": 340
+          }
+        }
+      },
+      "error_cost": {
+        "false_negatives_missed_irrigation": 0,
+        "false_positives_extra_irrigation": 0,
+        "assumed_cost_fn_stress_points": 10.0,
+        "assumed_cost_fp_waste_points": 1.0,
+        "weighted_error_cost_points": 0.0
+      }
+    },
+    "2023": {
+      "n_test": 365,
+      "metrics": {
+        "accuracy": 0.9945205479452055,
+        "balanced_accuracy": 0.9971098265895953,
+        "macro_f1": 0.9735507246376811,
+        "confusion_matrix_labels_0_1": [
+          [
+            19,
+            0
+          ],
+          [
+            2,
+            344
+          ]
+        ],
+        "per_class": {
+          "pas_arrosage": {
+            "precision": 0.9047619047619048,
+            "recall": 1.0,
+            "f1": 0.9500000000000001,
+            "support": 19
+          },
+          "arrosage": {
+            "precision": 1.0,
+            "recall": 0.9942196531791907,
+            "f1": 0.9971014492753623,
+            "support": 346
+          }
+        }
+      },
+      "error_cost": {
+        "false_negatives_missed_irrigation": 2,
+        "false_positives_extra_irrigation": 0,
+        "assumed_cost_fn_stress_points": 10.0,
+        "assumed_cost_fp_waste_points": 1.0,
+        "weighted_error_cost_points": 20.0
+      }
+    },
+    "2024": {
+      "n_test": 366,
+      "metrics": {
+        "accuracy": 0.9972677595628415,
+        "balanced_accuracy": 0.9985714285714286,
+        "macro_f1": 0.9841331772662245,
+        "confusion_matrix_labels_0_1": [
+          [
+            16,
+            0
+          ],
+          [
+            1,
+            349
+          ]
+        ],
+        "per_class": {
+          "pas_arrosage": {
+            "precision": 0.9411764705882353,
+            "recall": 1.0,
+            "f1": 0.9696969696969697,
+            "support": 16
+          },
+          "arrosage": {
+            "precision": 1.0,
+            "recall": 0.9971428571428571,
+            "f1": 0.9985693848354792,
+            "support": 350
+          }
+        }
+      },
+      "error_cost": {
+        "false_negatives_missed_irrigation": 1,
+        "false_positives_extra_irrigation": 0,
+        "assumed_cost_fn_stress_points": 10.0,
+        "assumed_cost_fp_waste_points": 1.0,
+        "weighted_error_cost_points": 10.0
+      }
+    }
+  },
+  "cost_note": "Coûts illustratifs en points relatifs (FN=10, FP=1), à remplacer par des coûts terrain validés."
+}

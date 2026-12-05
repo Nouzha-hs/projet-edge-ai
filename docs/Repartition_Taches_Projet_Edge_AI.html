@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
     <meta charset="UTF-8">
-    <title>Répartition Pratique des Tâches - Projet Edge AI (Région du Souss & Copernicus)</title>
+    <title>Répartition Pratique des Tâches - Projet Edge AI (Souss-Massa)</title>
     <style>
         @page {
             size: A4;
@@ -158,10 +158,10 @@
 
     <div class="header">
         <h1>Plan Technique & Répartition des Tâches Pratiques</h1>
-        <p class="subtitle">Système d'Irrigation Intelligent TinyML sur STM32 & Données Climatiques Copernicus</p>
+        <p class="subtitle">Prototype d'aide à la décision d'irrigation TinyML sur STM32 & Edge/Fog</p>
         <div class="badges-container">
             <span class="badge badge-green">Zone d'Étude : Région du Souss (Maroc)</span>
-            <span class="badge">Données : Copernicus ERA5 & ET0 FAO-56</span>
+            <span class="badge">Données : ERA5 via Open-Meteo (modèle ERA5)</span>
             <span class="badge badge-purple">Sprint : 3 Semaines | Groupe de 3 Personnes</span>
         </div>
     </div>
@@ -170,7 +170,7 @@
     <p>
         Le projet implémente un système d'<b>Edge AI / TinyML</b> pour l'optimisation des ressources hydriques dans la <b>région du Souss</b> (Taroudant / Agadir / Oulad Teima : 30.42°N, -8.87°W). 
         Premier bassin maraîcher et agrumicole du Maroc, cette zone subit un climat semi-aride avec un déficit hydrique structurel.
-        Les décisions d'arrosage sont prédites localement par la STM32 à partir de l'<b>évapotranspiration de référence (ET₀ FAO-56)</b> et des paramètres climatiques <b>Copernicus (ERA5)</b>.
+        Le prototype distille une règle agronomique dans un arbre TinyML. Les données sont une réanalyse <b>ERA5 via l'API historique Open-Meteo</b>, pas un téléchargement direct du CDS. Le test STM32 porte sur l'inférence du modèle, pas encore sur une pompe réelle.
     </p>
 
     <table>
@@ -188,14 +188,14 @@
                 <td>Climat réel semi-aride (stress hydrique aigu)</td>
             </tr>
             <tr>
-                <td><b>Variables Climatiques (Copernicus)</b></td>
-                <td>Température (T), Humidité (RH), Vitesse Vent, Rayonnement Solaire, Précipitations, ET₀ FAO-56</td>
-                <td>Features d'entrée pour la prédiction IA</td>
+                <td><b>Variables de la réanalyse ERA5</b></td>
+                <td>Températures, humidité relative, vent maximal à 10 m, rayonnement, pluie et ET₀ fournie par l'API</td>
+                <td>3 653 jours, 2015–2024; provenance dans dataset_metadata.json</td>
             </tr>
             <tr>
                 <td><b>Cible Microcontrôleur</b></td>
                 <td>STM32 Nucleo-F401RE (ARM Cortex-M4 @ 84 MHz)</td>
-                <td>Inférence en C pur, 0 octet malloc, latence &lt; 1 µs</td>
+                <td>55 cycles moyens (0,655 µs) en configuration Debug à 84 MHz</td>
             </tr>
             <tr>
                 <td><b>Supervision Fog & MQTT</b></td>
@@ -204,8 +204,8 @@
             </tr>
             <tr>
                 <td><b>KPI Clé (Évaluation)</b></td>
-                <td>Benchmark annuel : Seuil Fixe vs Edge AI basé sur ET₀</td>
-                <td>Économie d'eau démontrée en m³/ha et %</td>
+                <td>Benchmark synthétique 90 jours, cinq stratégies et dix graines</td>
+                <td>Benchmark multi-scénarios simulé; pas d'économie terrain démontrée</td>
             </tr>
         </tbody>
     </table>
@@ -214,21 +214,21 @@
 
     <div class="card card-m1">
         <h3 class="tag-m1">👤 MEMBRE 1 (TOI) : Ingénieur Embarqué & Edge AI (STM32)</h3>
-        <p><b>Mission :</b> Développer le firmware C de la STM32, exécuter l'inférence locale basée sur l'ET₀ et mesurer les performances matérielles réelles.</p>
+        <p><b>Mission :</b> Intégrer et évaluer le modèle int8 sur STM32. Le test de banc est réalisé; les capteurs, la pompe et le watchdog restent à valider sur matériel.</p>
         <ul>
             <li><b>Projet C STM32CubeIDE :</b> Configuration de la cible Cortex-M4, horloge à 84 MHz et port série virtuel ST-Link.</li>
             <li><b>Moteur TinyML Souss :</b> Intégration de <code>tinyml_model_souss.h</code> (inférence C autonome sans bibliothèque lourde).</li>
-            <li><b>Simulation des Scénarios Météo :</b> Test du firmware sur les épisodes réels du Souss (canicule d'été à 38°C, Chergui à 42°C, matinée d'hiver à 16°C) via <code>souss_test_vectors.h</code>.</li>
-            <li><b>Garde-Fou de Sécurité :</b> Watchdog logiciel coupant la pompe au bout de 30 secondes max en cas d'erreur IA.</li>
-            <li><b>Métriques Embarquées :</b> Mesure précise du temps d'inférence avec le registre matériel <code>DWT-&gt;CYCCNT</code> (&lt; 0.6 µs) et relevé de la mémoire Flash (&lt; 1.5 Ko) et RAM.</li>
+            <li><b>Test d'équivalence :</b> Validation de 522 vecteurs int8 C/Python; 0 différence de quantification ou prédiction.</li>
+            <li><b>Métriques DWT :</b> NUCLEO-F401RE à 84 MHz : 55 cycles moyens / 65 maximum pour l'inférence, en Debug.</li>
+            <li><b>Mémoire :</b> L'estimation de 75 octets concerne seulement les tableaux du modèle int8; le firmware de banc est mesuré séparément.</li>
         </ul>
     </div>
 
     <div class="card card-m2">
         <h3 class="tag-m2">👤 MEMBRE 2 : Data Scientist & Ingénieur Machine Learning</h3>
-        <p><b>Mission :</b> Récupérer le dataset Copernicus du Souss, concevoir la chaîne de prédiction ET₀ et générer le code C pour Membre 1.</p>
+        <p><b>Mission :</b> Tracer les données ERA5 via Open-Meteo, construire les labels de règle et exporter le modèle C/int8 pour Membre 1.</p>
         <ul>
-            <li><b>Pipeline Copernicus :</b> Exécution du script <code>download_copernicus_souss.py</code> (ERA5 / FAO-56), nettoyage et normalisation des données.</li>
+            <li><b>Provenance :</b> 3 653 jours ERA5 via Open-Meteo (2015–2024); paramètres et SHA-256 dans <code>data/dataset_metadata.json</code>. Ce n'est pas une acquisition directe CDS.</li>
             <li><b>Calcul Agronomique :</b> Formulation du besoin net en eau : $I_{net} = \max(0, K_c \times ET_0 - P_{eff})$ avec $K_c = 0.85$ pour le Souss.</li>
             <li><b>Entraînement Multi-Modèles :</b> Comparaison sous Python : Arbre de Décision, Random Forest et Réseau de Neurones Dense (MLP).</li>
             <li><b>Évaluation & Export C :</b> Matrice de confusion, score F1, quantification <code>int8</code> et génération du header C <code>tinyml_model_souss.h</code>.</li>
@@ -237,11 +237,11 @@
 
     <div class="card card-m3">
         <h3 class="tag-m3">👤 MEMBRE 3 : Fog Computing, Supervision & Simulation Système</h3>
-        <p><b>Mission :</b> Simuler l'environnement sur une saison complète dans le Souss, créer le dashboard et prouver l'économie d'eau.</p>
+        <p><b>Mission :</b> Illustrer la supervision Fog et comparer des stratégies dans un simulateur, sans présenter les résultats comme des économies terrain.</p>
         <ul>
             <li><b>Simulateur Environnemental Souss :</b> Script rejouant le climat du Souss (variations thermiques extrêmes, assèchement du sol).</li>
             <li><b>Supervision Fog (MQTT) :</b> Déploiement du broker Mosquitto et création du tableau de bord Node-RED (courbes ET₀, humidité, pompe).</li>
-            <li><b>Benchmark Écologique :</b> Comparaison chiffrée entre seuil fixe traditionnel et décision Edge AI pour quantifier les m³ d'eau économisés.</li>
+            <li><b>Benchmark :</b> Comparaison horaire fixe, seuil d'humidité, règle directe, Edge ET₀ et TinyML; 90 jours, 10 graines et moyenne ± écart-type.</li>
         </ul>
     </div>
 
@@ -267,8 +267,8 @@
                     • Validation des scénarios météo du Souss
                 </td>
                 <td>
-                    • Téléchargement Copernicus Souss (ERA5)<br>
-                    • Calcul de l'ET₀ et besoin net (FAO-56)<br>
+                    • Acquisition ERA5 via Open-Meteo (2015–2024)<br>
+                    • Traçabilité ET₀ de l'API et définition du label de règle<br>
                     • Entraînement de l'arbre décisionnel initial
                 </td>
                 <td>
@@ -281,7 +281,7 @@
                 <td><b>SEMAINE 2</b><br><small>Jours 8 à 14<br><i>(Intégration)</i></small></td>
                 <td>
                     • Intégration de <code>tinyml_model_souss.h</code><br>
-                    • Programmation du watchdog anti-noyade (30s)<br>
+                    • Validation matérielle du watchdog et du mode sûr<br>
                     • Mesure de la latence d'inférence en µs
                 </td>
                 <td>
@@ -308,7 +308,7 @@
                     • Tableau comparatif des performances IA
                 </td>
                 <td>
-                    • Bilan chiffré de l'économie d'eau (% et m³/ha)<br>
+                    • Benchmark synthétique; distinguer résultats du modèle et mesures terrain<br>
                     • Finalisation des graphiques comparatifs<br>
                     • Répétition de la démonstration du groupe
                 </td>
@@ -319,44 +319,44 @@
     <h2>4. Résultats Préliminaires Obtenus (Données du Souss)</h2>
 
     <div class="card">
-        <h3>A. Performances des Modèles IA sur le Climat du Souss (Membre 2)</h3>
+        <h3>A. Fidélité des modèles à la règle sur le test chronologique (Membre 2)</h3>
         <table>
             <thead>
                 <tr>
                     <th>Modèle Machine Learning</th>
                     <th>Exactitude (Accuracy)</th>
-                    <th>Empreinte Flash STM32</th>
-                    <th>Temps d'Inférence Cortex-M4</th>
+                    <th>Empreinte / portée</th>
+                    <th>Mesure / déploiement</th>
                 </tr>
             </thead>
             <tbody>
                 <tr>
                     <td><b>Arbre de Décision (Retenu pour TinyML)</b></td>
-                    <td><b>99.2 %</b></td>
-                    <td><b>&lt; 1.2 Ko</b></td>
-                    <td><b>&lt; 0.6 microseconde (42 cycles)</b></td>
+                    <td><b>99.32 % accuracy*</b></td>
+                    <td><b>75 B estimés, tableaux int8</b></td>
+                    <td><b>55 cycles moyens / 0.655 µs, Debug</b></td>
                 </tr>
                 <tr>
                     <td>Random Forest (50 Arbres)</td>
-                    <td>99.4 %</td>
-                    <td>~45.0 Ko</td>
-                    <td>~15 microsecondes</td>
+                    <td>99.32 % accuracy*</td>
+                    <td>Non mesurée</td>
+                    <td>Comparateur Python uniquement</td>
                 </tr>
                 <tr>
                     <td>Réseau de Neurones Dense (MLP)</td>
-                    <td>98.6 %</td>
-                    <td>~12.5 Ko</td>
-                    <td>~8 microsecondes</td>
+                    <td>99.45 % accuracy*</td>
+                    <td>Non mesurée</td>
+                    <td>Comparateur Python uniquement</td>
                 </tr>
             </tbody>
         </table>
+        <p class="small">* Les labels sont calculés par la règle agronomique; ces scores ne représentent pas une validation des besoins réels d'une culture. Le comparateur MLP atteint 0.971 de macro-F1; la taille et la latence de RF/MLP ne sont pas mesurées sur STM32. Les 75 B sont une estimation de tableaux, pas la Flash complète.</p>
     </div>
 
     <div class="card">
-        <h3>B. Économie d'Eau Estimée dans le Bassin du Souss (Membre 3)</h3>
+        <h3>B. Benchmark hydrique simulé (Membre 3)</h3>
         <p>
-            Sur une saison simulée dans le Souss, l'irrigation intelligente basée sur l'ET₀ évite les arrosages en plein zénith (lorsque le vent sec et la température provoquent une évaporation immédiate sans absorption racinaire).
-            Le gain mesuré est de <b>20 à 28% d'économie d'eau</b> par rapport à une minuterie ou un seuil d'humidité fixe, préservant ainsi les nappes phréatiques locales.
+            Le benchmark compare cinq stratégies sur trois scénarios synthétiques, 90 jours et 10 graines. Les volumes, jours de stress et arrosages sont des sorties de simulation; le prix de l'eau est hypothétique. L'horaire fixe sous-arrose en sécheresse, donc une économie relative à cette référence n'est pas un gain à stress égal.
         </p>
     </div>
 

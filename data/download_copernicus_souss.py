@@ -1,139 +1,129 @@
 #!/usr/bin/env python3
-"""
-Script de téléchargement et génération des données climatiques Copernicus (ERA5 / FAO-56)
-pour la région du SOUSS (Maroc) - Coordonnées : Taroudant / Plaine du Souss (30.42°N, -8.87°W).
+"""Download explicitly selected ERA5 reanalysis for the Souss study area.
 
-Gère automatiquement le contexte SSL Windows et inclut un générateur haute fidélité
-du climat du Souss (731 jours) en cas de blocage réseau/certificat.
+Despite the historical filename, this uses Open-Meteo's Archive API, not CDS.
+Synthetic data are available only when explicitly requested with
+``--allow-synthetic-fallback`` and are never silently substituted.
 """
-
-import os
-import sys
+import argparse
+import csv
+from datetime import datetime, timezone
+import hashlib
 import json
-import ssl
+import math
+import os
+import random
+import urllib.parse
 import urllib.request
-import pandas as pd
-import numpy as np
 
-OUTPUT_CSV = os.path.join(os.path.dirname(__file__), "copernicus_souss_climate_data.csv")
 
-LATITUDE = 30.42     # Taroudant / Plaine agricole du Souss
-LONGITUDE = -8.87
-START_DATE = "2023-01-01"
-END_DATE = "2024-12-31"
+BASE_DIR = os.path.dirname(__file__)
+OUTPUT_CSV = os.path.join(BASE_DIR, "copernicus_souss_climate_data.csv")
+METADATA_JSON = os.path.join(BASE_DIR, "dataset_metadata.json")
+LATITUDE, LONGITUDE = 30.42, -8.87
+START_DATE, END_DATE = "2015-01-01", "2024-12-31"
+MODEL = "era5"
+DAILY_VARIABLES = [
+    "temperature_2m_mean", "temperature_2m_max", "temperature_2m_min",
+    "relative_humidity_2m_mean", "precipitation_sum",
+    "et0_fao_evapotranspiration", "wind_speed_10m_max", "shortwave_radiation_sum",
+]
 
-def generate_souss_realistic_data():
-    """Générateur de données climatiques fidèle au climat semi-aride du Souss (731 jours 2023-2024)."""
-    print("[INFO] Génération de la réanalyse Copernicus Souss haute fidélité (731 jours)...")
-    np.random.seed(42)
-    dates = pd.date_range(start=START_DATE, end=END_DATE)
-    n = len(dates)
-    day_of_year = dates.dayofyear.values
 
-    # Température du Souss : douce en hiver (14-18°C), très chaude en été (32-42°C avec pics de Chergui)
-    t_season = 24.0 + 9.5 * np.sin(2 * np.pi * (day_of_year - 105) / 365)
-    noise_temp = np.random.normal(0, 2.2, n)
-    # Simulation des vagues de Chergui en été
-    chergui = np.where((day_of_year >= 170) & (day_of_year <= 230) & (np.random.rand(n) > 0.8), 8.0, 0.0)
-    temp_mean = np.clip(t_season + noise_temp + chergui, 11.0, 44.0)
-    temp_max = temp_mean + np.random.uniform(5.0, 9.0, n)
-    temp_min = temp_mean - np.random.uniform(4.0, 8.0, n)
+def synthetic_demo(start_date=START_DATE, end_date=END_DATE):
+    """Create a clearly synthetic teaching dataset (not observed/reanalysis data)."""
+    start, end = datetime.strptime(start_date, "%Y-%m-%d").date(), datetime.strptime(end_date, "%Y-%m-%d").date()
+    rng, rows = random.Random(42), []
+    for day_index in range((end-start).days + 1):
+        current = start.fromordinal(start.toordinal() + day_index)
+        doy = current.timetuple().tm_yday
+        chergui = 8.0 if 170 <= doy <= 230 and rng.random() > .8 else 0.0
+        tmean = max(11., min(44., 24 + 9.5*math.sin(2*math.pi*(doy-105)/365) + rng.gauss(0, 2.2) + chergui))
+        tmax, tmin = tmean + rng.uniform(5, 9), tmean - rng.uniform(4, 8)
+        rh = max(12., min(88., 52-22*math.sin(2*math.pi*(doy-105)/365)+rng.gauss(0, 5)-chergui*2))
+        wind = max(1.5, min(12.5, rng.gammavariate(4, 1)+chergui*.4))
+        rad = max(10., min(32.5, 21+8.5*math.sin(2*math.pi*(doy-80)/365)+rng.gauss(0, 1.8)))
+        rainy = doy <= 80 or doy >= 310
+        precip = round(rng.expovariate(1/9), 1) if rng.random() < (.09 if rainy else .01) else 0.0
+        et0 = max(1.4, min(9.8, .0023*(tmean+17.8)*math.sqrt(max(.1, tmax-tmin))*(rad*.408)))
+        rows.append({"date": current.isoformat(), "temp_mean_c": tmean, "temp_max_c": tmax,
+            "temp_min_c": tmin, "humidity_mean_pct": rh, "wind_speed_max_ms": wind,
+            "solar_radiation_mj": rad, "precipitation_mm": precip, "et0_fao_mm": et0,
+            "data_source": "synthetic_demo", "data_model": "synthetic_approximation"})
+    return rows
 
-    # Humidité de l'air : 65-75% en hiver, 20-35% en été (très basse lors du Chergui)
-    hum_season = 52.0 - 22.0 * np.sin(2 * np.pi * (day_of_year - 105) / 365)
-    hum_mean = np.clip(hum_season + np.random.normal(0, 5.0, n) - (chergui * 2.0), 12.0, 88.0)
 
-    # Vitesse du vent (m/s) à 10m
-    wind_max = np.clip(np.random.gamma(4.0, 1.0, n) + (chergui * 0.4), 1.5, 12.5)
-
-    # Rayonnement solaire (MJ/m²) : 12-16 MJ en hiver, 26-31 MJ en été
-    rad_season = 21.0 + 8.5 * np.sin(2 * np.pi * (day_of_year - 80) / 365)
-    solar_rad = np.clip(rad_season + np.random.normal(0, 1.8, n), 10.0, 32.5)
-
-    # Précipitations (mm) : très faibles dans le Souss (~150-180 mm/an, surtout entre nov et mars)
-    is_rainy_season = (day_of_year <= 80) | (day_of_year >= 310)
-    rain_prob = np.where(is_rainy_season, 0.09, 0.01)
-    has_rain = np.random.rand(n) < rain_prob
-    precip = np.where(has_rain, np.random.exponential(9.0, n), 0.0)
-    precip = np.round(precip, 1)
-
-    # Évapotranspiration de référence ET0 FAO-56 (mm/jour)
-    # Calcul approché FAO Penman-Monteith : corrélé au rayonnement, température et déficit de vapeur
-    et0 = (0.0023 * (temp_mean + 17.8) * np.sqrt(np.maximum(0.1, temp_max - temp_min)) * (solar_rad * 0.408))
-    et0 = np.clip(et0, 1.4, 9.8)
-
-    df = pd.DataFrame({
-        "date": dates.strftime("%Y-%m-%d"),
-        "temp_mean_c": np.round(temp_mean, 2),
-        "temp_max_c": np.round(temp_max, 2),
-        "temp_min_c": np.round(temp_min, 2),
-        "humidity_mean_pct": np.round(hum_mean, 1),
-        "wind_speed_max_ms": np.round(wind_max, 2),
-        "solar_radiation_mj": np.round(solar_rad, 2),
-        "precipitation_mm": precip,
-        "et0_fao_mm": np.round(et0, 2)
-    })
-
-    return df
-
-def fetch_souss_copernicus_data():
-    print("==================================================================")
-    print("  ACQUISITION DES DONNÉES CLIMATIQUES COPERNICUS (ERA5)")
-    print(f"  Zone d'étude : Région du Souss (Lat: {LATITUDE}°N, Lon: {LONGITUDE}°W)")
-    print(f"  Période      : du {START_DATE} au {END_DATE} (731 jours)")
-    print("==================================================================")
-
-    df = None
-    url = (
-        f"https://archive-api.open-meteo.com/v1/archive?"
-        f"latitude={LATITUDE}&longitude={LONGITUDE}&"
-        f"start_date={START_DATE}&end_date={END_DATE}&"
-        f"daily=temperature_2m_mean,temperature_2m_max,temperature_2m_min,"
-        f"relative_humidity_2m_mean,precipitation_sum,et0_fao_evapotranspiration,"
-        f"wind_speed_10m_max,shortwave_radiation_sum&"
-        f"timezone=Africa%2FCasablanca"
-    )
-
+def fetch_archive(start_date=START_DATE, end_date=END_DATE, allow_synthetic_fallback=False):
+    params = {
+        "latitude": LATITUDE, "longitude": LONGITUDE,
+        "start_date": start_date, "end_date": end_date,
+        "daily": ",".join(DAILY_VARIABLES), "timezone": "Africa/Casablanca",
+        "models": MODEL,
+    }
+    url = "https://archive-api.open-meteo.com/v1/archive?" + urllib.parse.urlencode(params)
+    source = "open_meteo_archive_api"
     try:
-        # Contournement de l'erreur de certificat SSL Windows
-        ctx = ssl._create_unverified_context()
-        req = urllib.request.Request(url, headers={"User-Agent": "Antigravity-EdgeAI/1.0"})
-        with urllib.request.urlopen(req, context=ctx, timeout=12) as response:
-            raw_data = json.loads(response.read().decode("utf-8"))
-            daily = raw_data.get("daily", {})
-            if daily and "time" in daily:
-                df = pd.DataFrame({
-                    "date": daily["time"],
-                    "temp_mean_c": daily["temperature_2m_mean"],
-                    "temp_max_c": daily["temperature_2m_max"],
-                    "temp_min_c": daily["temperature_2m_min"],
-                    "humidity_mean_pct": daily["relative_humidity_2m_mean"],
-                    "wind_speed_max_ms": daily["wind_speed_10m_max"],
-                    "solar_radiation_mj": daily["shortwave_radiation_sum"],
-                    "precipitation_mm": daily["precipitation_sum"],
-                    "et0_fao_mm": daily["et0_fao_evapotranspiration"]
-                }).dropna()
-                print("[OK] Données météo récupérées avec succès via l'API Copernicus !")
-    except Exception as e:
-        print(f"[NOTE] Téléchargement distant impossible ({e}).")
-        print("[INFO] Activation immédiate du générateur Copernicus Souss haute précision.")
-        df = generate_souss_realistic_data()
+        request = urllib.request.Request(url, headers={"User-Agent": "Souss-EdgeAI-Educational/1.0"})
+        with urllib.request.urlopen(request, timeout=45) as response:
+            payload = json.loads(response.read().decode("utf-8"))
+        daily = payload["daily"]
+        keys = [("temp_mean_c", "temperature_2m_mean"), ("temp_max_c", "temperature_2m_max"),
+                ("temp_min_c", "temperature_2m_min"), ("humidity_mean_pct", "relative_humidity_2m_mean"),
+                ("wind_speed_max_ms", "wind_speed_10m_max"), ("solar_radiation_mj", "shortwave_radiation_sum"),
+                ("precipitation_mm", "precipitation_sum"), ("et0_fao_mm", "et0_fao_evapotranspiration")]
+        rows = []
+        for i, date in enumerate(daily["time"]):
+            row = {"date": date, "data_source": source, "data_model": MODEL}
+            row.update({name: daily[key][i] for name, key in keys})
+            if all(row[name] is not None for name, _ in keys):
+                rows.append(row)
+        df = rows
+    except Exception as exc:
+        if not allow_synthetic_fallback:
+            raise RuntimeError(f"Téléchargement ERA5 impossible; aucun CSV n'a été remplacé: {exc}") from exc
+        print(f"[AVERTISSEMENT] Archive indisponible ({exc}); génération synthétique demandée explicitement.")
+        df, source = synthetic_demo(start_date, end_date), "synthetic_demo"
 
-    if df is None or len(df) == 0:
-        df = generate_souss_realistic_data()
-
-    # Agronomie du Souss (Agrumes / Maraîchage)
-    KC_SOUSS = 0.85
-    df["etc_mm"] = np.round(df["et0_fao_mm"] * KC_SOUSS, 2)
-    df["p_eff_mm"] = np.where(df["precipitation_mm"] > 2.0, df["precipitation_mm"] * 0.8, 0.0)
-    df["irrigation_need_mm"] = np.clip(df["etc_mm"] - df["p_eff_mm"], 0, None)
-    df["irrigation_need_mm"] = np.round(df["irrigation_need_mm"], 2)
-    df["water_required"] = (df["irrigation_need_mm"] >= 2.0).astype(int)
-
-    os.makedirs(os.path.dirname(OUTPUT_CSV), exist_ok=True)
-    df.to_csv(OUTPUT_CSV, index=False)
-    print(f"[SUCCÈS] Dataset Copernicus Souss validé et enregistré : {OUTPUT_CSV} ({len(df)} jours)")
+    for row in df:
+        row["etc_mm"] = round(float(row["et0_fao_mm"]) * .85, 2)
+        row["p_eff_mm"] = round(float(row["precipitation_mm"]) * .8, 2) if float(row["precipitation_mm"]) > 2 else 0.0
+        row["irrigation_need_mm"] = round(max(0.0, row["etc_mm"] - row["p_eff_mm"]), 2)
+        row["water_required"] = int(row["irrigation_need_mm"] >= 2)
+    fieldnames = list(df[0])
+    with open(OUTPUT_CSV, "w", newline="", encoding="utf-8-sig") as f:
+        writer = csv.DictWriter(f, fieldnames=fieldnames)
+        writer.writeheader()
+        writer.writerows(df)
+    with open(OUTPUT_CSV, "rb") as f:
+        dataset_sha256 = hashlib.sha256(f.read()).hexdigest()
+    metadata = {
+        "provider": "Open-Meteo Historical Weather API" if source.startswith("open_meteo") else "Synthetic demonstration generator",
+        "endpoint": "https://archive-api.open-meteo.com/v1/archive" if source.startswith("open_meteo") else None,
+        "dataset": "ERA5 reanalysis" if source.startswith("open_meteo") else "synthetic_demo",
+        "model_parameter": MODEL if source.startswith("open_meteo") else None,
+        "downloaded_at_utc": datetime.now(timezone.utc).isoformat(),
+        "coordinates": {"latitude": LATITUDE, "longitude": LONGITUDE},
+        "period": {"start": start_date, "end": end_date},
+        "daily_api_variables": DAILY_VARIABLES if source.startswith("open_meteo") else [],
+        "csv_variables": fieldnames, "timezone": "Africa/Casablanca",
+        "csv_sha256": dataset_sha256,
+        "data_source_column": source,
+        "target_definition": "water_required = 1 si max(0, 0.85*ET0 - pluie_efficace) >= 2 mm/jour",
+        "warning": "ERA5 via Open-Meteo, pas un téléchargement CDS direct. ET0/labels ne sont pas des mesures de besoins réels de parcelle." if source.startswith("open_meteo") else "Données entièrement synthétiques; ne pas présenter comme observations ou données ERA5.",
+    }
+    with open(METADATA_JSON, "w", encoding="utf-8") as f:
+        json.dump(metadata, f, indent=2, ensure_ascii=False)
+    print(f"Source utilisée: {source} ({MODEL if source.startswith('open_meteo') else 'jeu synthétique'})")
+    print(f"Enregistre: {OUTPUT_CSV} - {len(df)} lignes ({start_date} -> {end_date})")
+    print(f"Métadonnées: {METADATA_JSON}")
     return df
+
 
 if __name__ == "__main__":
-    fetch_souss_copernicus_data()
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--start", default=START_DATE)
+    parser.add_argument("--end", default=END_DATE)
+    parser.add_argument("--allow-synthetic-fallback", action="store_true",
+                        help="Autoriser explicitement le remplacement par un jeu synthétique étiqueté.")
+    args = parser.parse_args()
+    fetch_archive(args.start, args.end, args.allow_synthetic_fallback)

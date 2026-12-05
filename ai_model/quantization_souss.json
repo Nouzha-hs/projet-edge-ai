@@ -1,0 +1,59 @@
+{
+  "quantization": "post-training signed int8 feature and split-threshold quantization",
+  "n_rows_compared": 3653,
+  "python_float_vs_int8_agreement": 0.9986312619764577,
+  "current_dataset_sha256": "da6fd5d0b9523069bd93998223d8e237c13ec138e2bd2c945aa0c1ca2a18d2c1",
+  "model_training_dataset_sha256": "da6fd5d0b9523069bd93998223d8e237c13ec138e2bd2c945aa0c1ca2a18d2c1",
+  "model_trained_on_current_dataset": true,
+  "agreement_count": 3648,
+  "model_nodes": 15,
+  "header_c_bytes": 1575,
+  "c_python_test_vectors": 522,
+  "c_quantization_features_tested": 3132,
+  "c_test_source": "firmware_stm32\\simulator\\test_int8_python_equivalence.c",
+  "estimated_int8_model_storage_bytes": 75,
+  "estimated_float_threshold_model_storage_bytes": 120,
+  "estimated_input_buffer_bytes": 6,
+  "latency": "Release optimization timing not measured; Debug DWT values are recorded in stm32_hardware_measurement",
+  "stm32_hardware_measurement": {
+    "board": "NUCLEO-F401RE",
+    "clock_hz": 84000000,
+    "build_configuration": "Debug",
+    "test_done": 1,
+    "quantization_errors": 0,
+    "prediction_errors": 0,
+    "inference_cycles_mean": 55,
+    "inference_cycles_max": 65,
+    "inference_time_us_mean": 0.6547619047619048,
+    "inference_time_us_max": 0.7738095238095238,
+    "quantization_plus_inference_cycles_mean": 676,
+    "quantization_plus_inference_cycles_max": 730,
+    "quantization_plus_inference_time_us_mean": 8.047619047619047,
+    "quantization_plus_inference_time_us_max": 8.69047619047619,
+    "note": "Mesure DWT rapportée par l'utilisateur sur la carte; configuration Debug. Le pipeline inclut la préparation/quantification des entrées."
+  },
+  "stm32_firmware_size_measurement": {
+    "debug": {
+      "text_bytes": 25008,
+      "data_bytes": 12,
+      "bss_bytes": 1668,
+      "flash_text_plus_data_bytes": 25020,
+      "static_ram_data_plus_bss_bytes": 1680
+    },
+    "release": {
+      "text_bytes": 21404,
+      "data_bytes": 12,
+      "bss_bytes": 1668,
+      "flash_text_plus_data_bytes": 21416,
+      "static_ram_data_plus_bss_bytes": 1680
+    },
+    "note": "Tailles du firmware de banc de test CubeIDE, incluant le programme de test et ses vecteurs; ce ne sont pas les tailles isolées du modèle TinyML. RAM statique; pile et allocations dynamiques non incluses."
+  },
+  "flash_ram_note": "Estimation of compact tree arrays and input buffer only; excludes generated machine code, stack, runtime and linker alignment. Not a Flash/RAM measurement.",
+  "warning": "Float/int8 parity checks are on the current CSV, not an independent test. If model_trained_on_current_dataset is false, this exported tree must be retrained before presenting it as a model learned from the current dataset.",
+  "labels": [
+    0,
+    1,
+    1
+  ]
+}

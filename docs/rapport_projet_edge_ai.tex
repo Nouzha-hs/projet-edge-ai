@@ -70,6 +70,10 @@
 % =========================================================================
 \begin{document}
 
+\begin{tcolorbox}[colback=yellow!10,colframe=orange!70!black,title=Périmètre expérimental]
+Les mesures et scores présentés ici proviennent de résultats reproductibles ou d'observations de la carte indiqués dans le texte. Le benchmark hydrique et l'expérience réseau sont simulés; aucune économie agricole de terrain n'est revendiquée. Les résultats actualisés et les limites sont récapitulés dans \texttt{evaluation\_et\_plan\_ameliorations.md}.
+\end{tcolorbox}
+
 % --- Page de Garde ---
 \begin{titlepage}
     \centering
@@ -79,13 +83,13 @@
     {\LARGE \textbf{\color{secondary}Application Éco-Responsable à l'Agriculture Aride du Souss-Massa}}\\[1.5cm]
     
     \rule{\linewidth}{1.5pt}\\[0.4cm]
-    {\Large \textbf{RAPPORT TECHNIQUE D'INGÉNIERIE COMPLET}}\\[0.2cm]
+    {\Large \textbf{RAPPORT TECHNIQUE — PROTOTYPE ET ÉVALUATION}}\\[0.2cm]
     \rule{\linewidth}{1.5pt}\\[2cm]
     
     \begin{minipage}{0.48\textwidth}
         \textbf{\large Auteurs \& Rôles :}\\[0.3cm]
         \textbf{Membre 1 :} Ingénierie Embarquée \& Edge AI (STM32)\\
-        \textbf{Membre 2 :} Data Science \& Climatologie (Copernicus / IA)\\
+        \textbf{Membre 2 :} Données météo, traçabilité et IA\\
         \textbf{Membre 3 :} Fog Computing, IoT \& Supervision (Node-RED)
     \end{minipage}
     \hfill
@@ -95,8 +99,8 @@
         \textbf{Plateforme :} STM32 Nucleo-F401RE\\
         \textbf{Cœur :} ARM Cortex-M4 @ 84 MHz\\
         \textbf{Supervision :} MQTT, Node-RED, Python\\
-        \textbf{Données :} Copernicus ERA5 (731 jours)\\
-        \textbf{Date :} Novembre 2026
+        \textbf{Données :} 3 653 jours ERA5 via Open-Meteo (2015--2024)\\
+        \textbf{Date :} Décembre 2026
     \end{minipage}
     
     \vfill
@@ -116,24 +120,24 @@
 
 Le présent rapport documente la conception, l'optimisation et la validation d'un système cyber-physique complet d'irrigation de précision basé sur l'**Edge AI (TinyML)** déployé sur cible **STM32 Nucleo-F401RE** (ARM Cortex-M4 à 84 MHz) pour la plaine du **Souss-Massa (Taroudant/Agadir, Maroc : $30.42^\circ\text{N}, -8.87^\circ\text{W}$)**.
 
-Face aux contraintes climatiques arides, aux épisodes caniculaires de \textit{Chergui} et à la raréfaction critique des nappes phréatiques, ce projet résout le double problème des minuteries conventionnelles (gaspillage d'eau aveugle) et des solutions Cloud distantes (zones blanches sans réseau, coût et latence).
+Face aux contraintes climatiques arides et aux épisodes caniculaires de \textit{Chergui}, le projet étudie une commande locale de l'irrigation et la supervision Fog pour réduire la dépendance à une connexion Cloud permanente.
 
 Les trois modules du projet réalisés en synergie par l'équipe sont :
 \begin{enumerate}
-    \item \textbf{Module Edge / Embarqué (Membre 1) :} Synthèse d'un modèle d'arbre de décision directement en langage C ANSI sans allocation dynamique (`malloc`), affichant une empreinte de **100 octets en Flash**, **0 octet de RAM dynamique** et une latence d'inférence de **0.183 $\mu$s** (15.4 cycles CPU). Intégration d'un coupe-circuit matériel de sécurité (\textit{Watchdog} 30 secondes) garantissant un risque d'inondation nul (0.0\%).
-    \item \textbf{Module Data Science \& TinyML (Membre 2) :} Traitement de **731 journées de relevés réels Copernicus ERA5** (2023--2024), formulation de l'évapotranspiration de référence ($ET_0$) selon le standard international \textbf{FAO-56 Penman-Monteith}, et benchmarking multi-modèles (Arbre de Décision : 96.72\% de précision, Forêt Aléatoire : 97.27\%, Réseau MLP : 97.27\%).
-    \item \textbf{Module Fog Computing \& Supervision (Membre 3) :} Architecture distribuée avec passerelle série-MQTT (\textit{Eclipse Mosquitto}), simulateur environnemental réaliste du Souss, tableau de bord \textit{Node-RED 2.0} et benchmark écologique démontrant une économie d'eau de **15.0\% à 32.3\%** par rapport aux minuteries à seuil fixe.
+    \item \textbf{Module Edge / Embarqué (Membre 1) :} Le test sur NUCLEO-F401RE confirme 0 erreur sur 522 vecteurs, avec 55 cycles moyens d'inférence et 676 cycles moyens pour le pipeline complet en configuration Debug. Les tailles mémoire rapportées sont celles du firmware de banc, vecteurs inclus.
+    \item \textbf{Module Data Science \& TinyML (Membre 2) :} Le jeu comporte 3 653 dates ERA5 via Open-Meteo. Le modèle distille une règle et est évalué par split chronologique, validation annuelle, baseline et ablation sans les variables de la règle.
+    \item \textbf{Module Fog Computing \& Supervision (Membre 3) :} Le dépôt fournit MQTT/Node-RED et des démonstrations multi-parcelles. Les délais réseau, la coupure et le bilan hydrique sont simulés; ils ne constituent pas des mesures terrain.
 \end{enumerate}
 
 \vspace{0.5cm}
 
 \begin{otherlanguage}{english}
 \section*{Abstract}
-This technical report details the full engineering, design, and deployment of an autonomous, low-power smart irrigation system leveraging **Edge AI (TinyML)** on an **STM32 Nucleo-F401RE** microcontroller (ARM Cortex-M4 @ 84 MHz) targeted at the arid **Souss-Massa** plain (Morocco: $30.42^\circ\text{N}, -8.87^\circ\text{W}$). 
+This report describes a pedagogical Edge/Fog irrigation prototype for the arid **Souss-Massa** plain (Morocco: $30.42^\circ\text{N}, -8.87^\circ\text{W}$). It includes C inference examples for an STM32 target and a local MQTT/Node-RED supervision stack.
 
-Driven by 731 days of real **Copernicus ERA5** climate observations (2023--2024) and the **FAO-56 Penman-Monteith** reference evapotranspiration ($ET_0$) metric, an ultra-compact ANSI C Decision Tree classifier was compiled with zero dynamic memory allocation (`malloc`), requiring only **100 bytes of Flash**, **0 bytes of dynamic RAM**, and executing within **0.183 $\mu$s** (15.4 clock cycles). A hardware-grade 30-second failsafe watchdog eliminates flooding risks under sensor failure. 
+The dataset contains 3,653 daily rows from the Open-Meteo Archive API with the ERA5 model parameter (2015--2024). It is not a direct CDS download. The target is generated by an agronomic rule, so classification scores describe rule fidelity rather than field performance.
 
-At the Fog layer, a local **Eclipse Mosquitto MQTT broker**, a serial-MQTT bridge, and a **Node-RED 2.0 telemetry dashboard** deliver real-time supervisory control. Multi-scenario comparative benchmarks reveal annual water savings between **15.0\% and 32.3\%** (up to 1,391 L/year saved per zone) over conventional fixed-schedule timers, demonstrating high environmental and operational impact for precision agriculture.
+At the Fog layer, the repository provides a local **Eclipse Mosquitto MQTT broker**, a serial-MQTT bridge, and a **Node-RED** dashboard. A software experiment models payload compaction, latency tiers, and outage recovery. The multi-scenario water benchmark is synthetic and does not establish field water savings.
 \end{otherlanguage}
 
 \tableofcontents
@@ -191,7 +195,7 @@ Le système est articulé autour d'une architecture modulaire à trois niveaux :
 +-----------------------------------v-----------------------------------+
 |                NIVEAU 1 : EDGE AI (STM32 NUCLEO-F401RE / CORTEX-M4)   |
 |  - Acquisition capteur capacitif de sol (ADC1 12 bits sur PA0)        |
-|  - Inférence locale en C pur (Arbre de Décision TinyML, 0.183 us)     |
+|  - Inférence locale en C pur (mesure matérielle à compléter)          |
 |  - Pilote actionneur relais de pompe (GPIO Output sur PA5)            |
 |  - Coupe-circuit de sécurité Watchdog (30 secondes maximum)           |
 +-----------------------------------------------------------------------+
@@ -231,7 +235,7 @@ Afin de proscrire toute utilisation de mémoire dynamique (`malloc`), le modèle
  * @brief Inférence TinyML ultra-rapide en C ANSI pur (Arbre de Décision Souss).
  * @param temp_c Température ambiante en °C
  * @param humidity Humidité relative de l'air en %
- * @param et0_mm Évapotranspiration de référence FAO-56 en mm/jour
+ * @param et0_mm Évapotranspiration de référence en mm/jour
  * @param soil_moist_raw Valeur brute ADC 12 bits du capteur de sol [0-4095]
  * @return 1 si arrosage nécessaire, 0 sinon
  */
@@ -252,46 +256,45 @@ static inline uint8_t tinyml_predict_irrigation(float temp_c, float humidity,
 #endif
 \end{lstlisting}
 
-\section{Métriques Matérielles Officielles (Compilateur ARM-GCC)}
-La compilation du module avec `arm-none-eabi-gcc 14.3` (`-O3 -mcpu=cortex-m4 -mthumb -mfpu=fpv4-sp-d16 -mfloat-abi=hard`) certifie les performances d'excellence suivantes :
+\section{Métriques Matérielles à Relever}
+Les valeurs de la version antérieure n'étaient pas associées à un fichier de build reproductible. Compléter ce tableau avec le fichier linker \texttt{.map} et des mesures répétées sur la carte :
 
 \begin{table}[H]
     \centering
     \begin{tabular}{lccc}
         \toprule
-        \textbf{Caractéristique} & \textbf{Mesure Expérimentale} & \textbf{Capacité Matérielle} & \textbf{Ratio} \\
+        \textbf{Caractéristique} & \textbf{Valeur observée} & \textbf{Méthode / portée} & \textbf{Statut} \\
         \midrule
-        Empreinte Flash (Code \texttt{.text}) & \textbf{100 octets} & 512 Ko & 0.019 \% \\
-        Empreinte RAM Statique (\texttt{.data} / \texttt{.bss}) & \textbf{0 octet} & 96 Ko & 0.000 \% \\
-        Allocation Dynamique (\texttt{malloc}) & \textbf{0 octet (interdite)} & -- & Sécurité absolue \\
-        Latence d'Inférence Moyenne & \textbf{0.183 $\mu$s} & $< 1000\,\mu$s & 15.4 cycles CPU \\
-        Latence d'Inférence Maximale (Worst-Case) & \textbf{0.202 $\mu$s} & -- & 17.0 cycles CPU \\
-        Fréquence d'Horloge Système & \textbf{84 MHz} & 84 MHz & 100 \% \\
+        Flash Debug & 25 020 octets & text+data du firmware de banc & Mesuré \\
+        RAM statique Debug & 1 680 octets & data+bss du firmware de banc & Mesuré \\
+        Flash Release & 21 416 octets & text+data du firmware de banc & Mesuré \\
+        RAM statique Release & 1 680 octets & data+bss du firmware de banc & Mesuré \\
+        Inférence DWT & 55 cycles moyens, 65 max & NUCLEO-F401RE, 84 MHz, Debug & Mesuré \\
+        Pipeline complet DWT & 676 cycles moyens, 730 max & Préparation/quantification + inférence & Mesuré \\
         \bottomrule
     \end{tabular}
-    \caption{Métriques d'exécution matérielle sur STM32 Nucleo-F401RE.}
+    \caption{Mesures du firmware de banc. Les vecteurs et le code de test sont inclus; ces chiffres ne sont pas l'empreinte isolée du modèle.}
 \end{table}
 
-\section{Sécurité Industrielle : Coupe-Circuit Watchdog (Anti-Noyade)}
-Un mécanisme d'interruption logicielle surveille la durée continue d'activation de la pompe. Tout cycle d'arrosage est rigoureusement borné à un plafond de **30 secondes**. 
-
-Lors du banc d'essai continu de 731 jours, une panne de capteur a été injectée au jour 200 (forçage d'une lecture de sécheresse extrême $48^\circ\text{C}$ et $ET_0 = 12\,\text{mm/j}$). Le Watchdog a automatiquement coupé le relais de la pompe exactement à 30 secondes, annulant tout risque de sur-arrosage (risque d'inondation de **0.0\%**).
+\section{Sécurité : Essai du Watchdog à documenter}
+Le dépôt inclut un driver de relais et des appels de surveillance watchdog dans l'exemple de test capteurs. Pour valider le mode sûr, enregistrer la durée réelle d'activation, injecter une panne ou une valeur de capteur invalide et confirmer l'arrêt du relais sur la carte. Les sources seules ne permettent pas d'affirmer un risque d'inondation nul.
 
 % =========================================================================
 \chapter{Data Science, Climatologie \& TinyML (Membre 2)}
 
-\section{Dataset Satellitaire Copernicus ERA5}
-L'ensemble de données météorologiques a été extrait du service européen de surveillance climatique **Copernicus ERA5** pour la zone du Souss ($30.42^\circ\text{N}, -8.87^\circ\text{W}$) du 1\textsuperscript{er} janvier 2023 au 31 décembre 2024 (731 journées complètes). Les variables climatiques étudiées sont :
+\section{Dataset météo du Souss et provenance}
+Le CSV contient 3 653 dates, du 1\textsuperscript{er} janvier 2015 au 31 décembre 2024. Il provient de l'Open-Meteo Historical Weather API (Archive API), avec le paramètre \texttt{models=era5}; il s'agit de la réanalyse ERA5 via Open-Meteo, et non d'un téléchargement direct du CDS ni d'ERA5-Land. Les coordonnées sont $30.42^\circ$N, $-8.87^\circ$; les variables, unités, date d'acquisition et hash SHA-256 figurent dans \texttt{data/dataset\_metadata.json}. Les variables météo quotidiennes sont :
 \begin{itemize}
     \item Température de l'air à 2 mètres ($T$ en $^\circ\text{C}$).
     \item Humidité relative ($RH$ en \%).
-    \item Vitesse du vent normalisée à 2 mètres ($u_2$ en m/s).
+    \item Vitesse maximale du vent à 10 mètres (m/s).
     \item Rayonnement solaire global incident ($R_s$ en $\text{MJ/m}^2/\text{jour}$).
     \item Précipitations journalières ($P$ en mm).
 \end{itemize}
 
-\section{Modélisation de l'Évapotranspiration de Référence FAO-56}
-La demande en eau de l'atmosphère est régie par l'équation internationale standardisée de **Penman-Monteith (FAO-56)** :
+\section{Référence agronomique pour l'évapotranspiration}
+L'ET$_0$ utilisée dans le CSV est la variable quotidienne fournie par l'API, nommée \texttt{et0\_fao\_evapotranspiration}. Le projet ne recalcule pas ici Penman--Monteith à partir des variables brutes et le jeu synthétique optionnel utilise une approximation. Pour cette raison, l'ET$_0$ de ce jeu est décrite comme donnée de réanalyse/API, et non comme une mesure de parcelle.
+La formule FAO-56 ci-dessous rappelle le principe agronomique de référence :
 \begin{equation}
     ET_0 = \frac{0.408 \Delta (R_n - G) + \gamma \frac{900}{T + 273} u_2 (e_s - e_a)}{\Delta + \gamma (1 + 0.34 u_2)}
 \end{equation}
@@ -304,24 +307,24 @@ Le besoin net d'irrigation est ensuite évalué agronomiquement par :
 avec un coefficient cultural maraîcher $K_c = 0.85$ et $P_{eff}$ la pluie efficace.
 
 \section{Benchmarking Comparatif Multi-Modèles}
-Trois algorithmes de classification supervisée ont été entraînés et validés sur une partition 75\% apprentissage / 25\% test :
+La cible \texttt{water\_required} est définie par $\max(0, 0.85 ET_0 - P_{eff}) \geq 2$ mm/jour. Le modèle distille cette règle; ET$_0$ et $P_{eff}$ sont donc des entrées qui révèlent directement la cible. Les scores mesurent la fidélité à la règle, pas une performance agronomique indépendante. Le split chronologique 80/20 entraîne jusqu'au 31-12-2022 et teste du 01-01-2023 au 31-12-2024 (731 jours) :
 
 \begin{table}[H]
     \centering
     \begin{tabular}{lcccc}
         \toprule
-        \textbf{Modèle Évalué} & \textbf{Accuracy} & \textbf{Sensibilité (Recall)} & \textbf{F1-Score} & \textbf{Poids Mémoire} \\
+        \textbf{Modèle Évalué} & \textbf{Accuracy} & \textbf{Balanced accuracy} & \textbf{F1 macro} & \textbf{Rôle} \\
         \midrule
-        \textbf{Arbre de Décision (TinyML)} & \textbf{96.72 \%} & \textbf{98.3 \%} & \textbf{0.98} & \textbf{100 octets} \\
-        Forêt Aléatoire (100 arbres) & 97.27 \% & 98.3 \% & 0.98 & $\approx 85$ Ko \\
-        Perceptron Multicouche (MLP) & 97.27 \% & 98.3 \% & 0.98 & $\approx 140$ Ko \\
+        \textbf{Arbre de Décision (TinyML)} & 99,32\% & 99,64\% & 0,965 & C/int8 embarqué \\
+        Forêt Aléatoire & 99,32\% & 99,64\% & 0,965 & Comparateur Python \\
+        Perceptron Multicouche (MLP) & 99,45\% & 98,36\% & 0,971 & Comparateur Python \\
         \bottomrule
     \end{tabular}
     \caption{Comparaison des modèles d'intelligence artificielle.}
 \end{table}
 
 \textbf{Justification du Choix de l'Arbre de Décision :}
-L'arbre de décision atteint une précision quasi-identique aux modèles ensemblistes et réseaux de neurones (96.72\% vs 97.27\%), tout en réduisant l'empreinte mémoire d'un facteur 1000 et en éliminant toute dépendance à un moteur d'inférence lourd (tel que TensorFlow Lite for Microcontrollers).
+Sur les 731 jours de test, la baseline majoritaire obtient 95,21\% d'accuracy mais 50,0\% de balanced accuracy; l'arbre obtient la matrice de confusion $[[35,0],[5,691]]$. La règle directe atteint 100\% par construction. L'ablation sans ET$_0$ ni pluie efficace atteint 93,43\% d'accuracy, 87,05\% de balanced accuracy et 0,752 de F1 macro. Les résultats complets, par classe et par année, sont archivés dans \texttt{ai\_model/evaluation\_souss.json}. Les coûts FN=10 et FP=1 sont des points relatifs illustratifs, sans tarif agronomique validé.
 
 % =========================================================================
 \chapter{Fog Computing, Supervision \& Benchmark (Membre 3)}
@@ -352,48 +355,48 @@ Un flow complet \textit{Node-RED 2.0} a été configuré (\texttt{flow\_souss\_e
 \end{itemize}
 
 \section{Benchmark Écologique d'Économie d'Eau}
-Deux campagnes de simulation ont été menées pour évaluer le gain hydrique :
+Le benchmark multi-scénarios simule 90 jours sur 10 graines pour une météo, un sol et une pompe synthétiques. Il compare l'horaire fixe, le seuil d'humidité, la règle directe, une stratégie Edge basée sur ET$_0$ et l'arbre TinyML. Extrait TinyML vs règle directe :
 \begin{enumerate}
-    \item \textbf{Campagne Saisonnière (90 jours, \texttt{benchmark\_eau.py}) :}
-    Prise en compte des pertes d'application liées au vent et à l'évaporation diurne. L'arrosage ciblé à l'aube (03h--07h) piloté par l'Edge AI permet d'économiser **15.0\%** du volume d'eau pompé (5 120 $\text{m}^3/\text{ha}$ contre 6 020 $\text{m}^3/\text{ha}$ pour la minuterie classique).
-    \item \textbf{Campagne Annuelle Continue (365 jours réels du Souss) :}
-    Sous le régime complet du climat de Taroudant, la consommation annuelle mesurée passe de **4 305 Litres** (système à calendrier fixe) à **2 914 Litres** (système Edge AI STM32), réalisant une **économie d'eau de 32.3\%** (1 391 Litres préservés par secteur testé).
+    \item Sécheresse : TinyML et règle directe 5 040 $\text{m}^3/\text{ha}$ chacun; aucun jour de stress simulé.
+    \item Chergui : TinyML 8 206 $\pm$ 19 contre règle 8 206 $\pm$ 19 $\text{m}^3/\text{ha}$; 0,5 $\pm$ 0,5 contre 0 jour de stress.
+    \item Pluie : TinyML et règle 50 $\pm$ 100,3 $\text{m}^3/\text{ha}$ chacun; stress 1,8 $\pm$ 3,3 jours chacun.
 \end{enumerate}
+Le contrôleur commun applique des impulsions de 30 minutes entre 04:00 et 08:00 jusqu'à une humidité simulée de 40\%, avec une demande de sécurité sous 20\%. Les volumes sont en m$^3$/ha (1 mm = 10 m$^3$/ha dans le simulateur), les statistiques sont moyenne $\pm$ écart-type sur 10 graines. L'horaire fixe sous-arrose en sécheresse; les économies calculées contre lui ne comparent donc pas des politiques à stress égal. Le prix d'eau de 1 MAD/m$^3$ est hypothétique et aucun gain terrain n'est revendiqué.
 
 % =========================================================================
-\chapter{Banc d'Épreuve des 5 Scénarios Climatiques Réels}
+\chapter{Banc d'Épreuve des 5 Vecteurs de Scénario}
 
-Le firmware C pur exécuté sur le processeur ARM Cortex-M4 a été soumis aux cinq conditions météorologiques réelles représentatives de la vallée du Souss :
+Le header C commité peut être évalué sur cinq vecteurs de scénario. Les valeurs ci-dessous sont des scénarios de démonstration, pas des relevés météo vérifiés. Le modèle classe le vecteur d'automne « arrosage requis », alors que le champ attendu indique « pas d'arrosage » :
 
 \begin{table}[H]
     \centering
     \begin{tabular}{cllccc}
         \toprule
-        \textbf{N°} & \textbf{Scénario Climatique du Souss} & \textbf{Conditions Météorologiques} & \textbf{Décision} & \textbf{Latence} & \textbf{Statut} \\
+        \textbf{N°} & \textbf{Scénario de démonstration} & \textbf{ET$_0$, P$_{eff}$} & \textbf{Décision arbre} & \textbf{Attendu} & \textbf{Statut} \\
         \midrule
-        1 & Canicule d'Été (Taroudant) & $T=38.5^\circ\text{C}, RH=20\%, ET_0=7.8$ & POMPE ON & 0.202 $\mu$s & Validé \\
-        2 & Journée d'Hiver Humide & $T=16.0^\circ\text{C}, RH=85\%, ET_0=1.8$ & POMPE OFF & 0.155 $\mu$s & Validé \\
-        3 & Maraîchage Printanier & $T=25.0^\circ\text{C}, RH=52\%, ET_0=4.6$ & POMPE ON & 0.202 $\mu$s & Validé \\
-        4 & Épisode Extrême de Chergui & $T=42.0^\circ\text{C}, RH=12\%, ET_0=9.2$ & POMPE ON & 0.202 $\mu$s & Validé \\
-        5 & Automne Tempéré & $T=19.5^\circ\text{C}, RH=68\%, ET_0=2.3$ & POMPE OFF & 0.155 $\mu$s & Validé \\
+        1 & Canicule d'été & $7.8, 0$ & POMPE ON & ON & À confirmer \\
+        2 & Hiver humide & $1.8, 3.0$ & POMPE OFF & OFF & À confirmer \\
+        3 & Printemps & $4.6, 0$ & POMPE ON & ON & À confirmer \\
+        4 & Chergui & $9.2, 0$ & POMPE ON & ON & À confirmer \\
+        5 & Automne tempéré & $2.3, 0$ & POMPE OFF & OFF & À confirmer \\
         \bottomrule
     \end{tabular}
     \caption{Résultats d'exécution du banc de test des scénarios climatiques du Souss.}
 \end{table}
 
-\textbf{Taux de conformité : 5 / 5 scénarios validés avec succès (100.0\% de conformité agronomique)}.
+La parité C/Python int8 a été vérifiée sur 522 vecteurs : 0 différence de quantification et 0 différence de prédiction. La capture CubeIDE du test matériel est incluse dans \texttt{docs/capture\_stm32\_dwt\_int8.png}.
 
 % =========================================================================
 \chapter{Conclusion \& Perspectives}
 
-Le projet a démontré avec rigueur la viabilité technique, écologique et économique de l'**Edge AI frugale** au service de l'irrigation agricole de précision dans les zones arides du Royaume du Maroc.
+Le projet constitue un prototype pédagogique pour étudier l'Edge AI et le Fog Computing sur un cas d'irrigation. La provenance, l'évaluation temporelle, la parité C/Python et une mesure DWT de Debug sur carte sont documentées. La validation agronomique de terrain et plusieurs tests physiques restent à réaliser.
 
 \section{Bilan des Résultats Clés}
 \begin{itemize}
-    \item \textbf{Autonomie Totale :} Décision d'arrosage déterministe en locale sur STM32 en **0.183 microseconde**, immunisée contre les pannes d'Internet.
-    \item \textbf{Frugalité Matérielle :} **100 octets de Flash**, aucune utilisation de mémoire dynamique, adaptable sur des microcontrôleurs à très bas coût (< 2 \$).
-    \item \textbf{Sécurité Industrielle :} Zéro risque d'inondation (0.0\%) garanti par le Watchdog 30s.
-    \item \textbf{Sobriété Hydrique :} Économie d'eau démontrée de **15.0\% à 32.3\%** selon le mode d'exploitation et la saison.
+    \item \textbf{Edge :} Test int8 NUCLEO-F401RE réussi sans erreur; 55 cycles moyens d'inférence et 676 cycles pour le pipeline. Les tailles mémoire publiées sont celles du firmware de banc complet.
+    \item \textbf{Données/IA :} 3 653 jours ERA5 via Open-Meteo (2015--2024); 92,1\% des labels sont positifs selon la règle génératrice.
+    \item \textbf{Fog :} La pile locale Mosquitto/Node-RED illustre la supervision Fog ; la configuration de démonstration permet les connexions anonymes.
+    \item \textbf{Benchmark :} Résultats hydriques sur simulateur synthétique, plusieurs politiques/scénarios/graines; aucune économie terrain n'est démontrée.
 \end{itemize}
 
 \section{Perspectives de Déploiement}

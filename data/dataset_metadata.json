@@ -1,0 +1,47 @@
+{
+  "provider": "Open-Meteo Historical Weather API",
+  "endpoint": "https://archive-api.open-meteo.com/v1/archive",
+  "dataset": "ERA5 reanalysis",
+  "model_parameter": "era5",
+  "downloaded_at_utc": "2026-12-05T13:23:09.158613+00:00",
+  "coordinates": {
+    "latitude": 30.42,
+    "longitude": -8.87
+  },
+  "period": {
+    "start": "2015-01-01",
+    "end": "2024-12-31"
+  },
+  "daily_api_variables": [
+    "temperature_2m_mean",
+    "temperature_2m_max",
+    "temperature_2m_min",
+    "relative_humidity_2m_mean",
+    "precipitation_sum",
+    "et0_fao_evapotranspiration",
+    "wind_speed_10m_max",
+    "shortwave_radiation_sum"
+  ],
+  "csv_variables": [
+    "date",
+    "data_source",
+    "data_model",
+    "temp_mean_c",
+    "temp_max_c",
+    "temp_min_c",
+    "humidity_mean_pct",
+    "wind_speed_max_ms",
+    "solar_radiation_mj",
+    "precipitation_mm",
+    "et0_fao_mm",
+    "etc_mm",
+    "p_eff_mm",
+    "irrigation_need_mm",
+    "water_required"
+  ],
+  "timezone": "Africa/Casablanca",
+  "csv_sha256": "da6fd5d0b9523069bd93998223d8e237c13ec138e2bd2c945aa0c1ca2a18d2c1",
+  "data_source_column": "open_meteo_archive_api",
+  "target_definition": "water_required = 1 si max(0, 0.85*ET0 - pluie_efficace) >= 2 mm/jour",
+  "warning": "ERA5 via Open-Meteo, pas un téléchargement CDS direct. ET0/labels ne sont pas des mesures de besoins réels de parcelle."
+}

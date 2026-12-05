@@ -193,7 +193,7 @@
           <span class="text-sm md:text-base font-extrabold text-white tracking-wide">Agro-Edge Souss</span>
           <span class="badge-farm badge-agro-chergui text-[10px]">📍 Souss-Massa, Maroc</span>
         </div>
-        <p class="text-xs text-emerald-300/80">Irrigation Intelligente par TinyML sur STM32 &bull; Copernicus &bull; Fog MQTT</p>
+        <p class="text-xs text-emerald-300/80">Irrigation TinyML sur STM32 &bull; ERA5 via Open-Meteo &bull; Démonstration Fog MQTT</p>
       </div>
     </div>
 
@@ -229,7 +229,7 @@
           </span>
         </h2>
         <p class="text-slate-300 text-sm md:text-base max-w-2xl mx-auto mb-8">
-          Optimisation hydrique sur microcontrôleur <strong>STM32 Cortex-M4</strong>, entraîné sur <strong>731 jours Copernicus ERA5</strong> et supervisé par <strong>Fog Computing (MQTT / Node-RED)</strong>.
+          Distillation d'une règle d'irrigation sur <strong>STM32 Cortex-M4</strong>, évaluée sur <strong>3 653 jours de réanalyse ERA5 via l'API Open-Meteo (2015–2024)</strong>, avec démonstration Fog MQTT.
         </p>
 
         <!-- Tuyau d'arrosage animé -->
@@ -250,7 +250,7 @@
               <span class="badge-farm badge-agro-green text-[10px]">Edge</span>
             </div>
             <div class="font-bold text-sm text-white">Systèmes Embarqués</div>
-            <div class="text-xs text-slate-400 mt-1">C ANSI &bull; STM32 F401RE &bull; Watchdog 30s &bull; 0.183 µs</div>
+            <div class="text-xs text-slate-400 mt-1">C int8 &bull; NUCLEO-F401RE &bull; 55 cycles moyens (0.655 µs, Debug)</div>
           </div>
 
           <div class="farm-card p-4 border-m2 bg-emerald-950/40">
@@ -259,7 +259,7 @@
               <span class="badge-farm badge-agro-water text-[10px]">Data / IA</span>
             </div>
             <div class="font-bold text-sm text-white">Data Science & Climat</div>
-            <div class="text-xs text-slate-400 mt-1">Copernicus ERA5 &bull; ET₀ FAO-56 &bull; Arbre C (96.72%)</div>
+            <div class="text-xs text-slate-400 mt-1">ERA5 via Open-Meteo &bull; règle distillée &bull; Macro-F1 0.965</div>
           </div>
 
           <div class="farm-card p-4 border-m3 bg-emerald-950/40">
@@ -268,7 +268,7 @@
               <span class="badge-farm badge-agro-chergui text-[10px]">Fog / IoT</span>
             </div>
             <div class="font-bold text-sm text-white">Fog Computing & Simu</div>
-            <div class="text-xs text-slate-400 mt-1">Mosquitto MQTT &bull; Node-RED &bull; -32.3% d'eau sauvée</div>
+            <div class="text-xs text-slate-400 mt-1">Mosquitto MQTT &bull; Node-RED &bull; expériences réseau simulées</div>
           </div>
         </div>
       </div>
@@ -327,7 +327,7 @@
                 <span>🌱</span> Notre Approche : Agro-Edge Frugal
               </div>
               <p class="text-xs text-emerald-200/90 leading-relaxed">
-                Un microcontrôleur autonome calcule la soif réelle de la plante en <strong>0.183 µs</strong> directement au pied de la parcelle, sans dépendance au réseau Internet et avec coupe-circuit anti-inondation.
+                Le modèle exécute localement une règle distillée; le test Debug sur carte a relevé <strong>55 cycles moyens (0.655 µs)</strong>. La perte réseau et le bilan hydrique présentés dans ce prototype sont simulés.
               </p>
             </div>
           </div>
@@ -358,14 +358,14 @@
               <h3 class="text-sm font-bold text-white mb-2">Nœud d'Irrigation Edge</h3>
               <ul class="text-xs text-slate-300 space-y-1.5">
                 <li>&bull; STM32 Nucleo-F401RE (Cortex-M4)</li>
-                <li>&bull; Humidité du sol par ADC 12 bits (PA0)</li>
-                <li>&bull; Inférence TinyML C pur (<strong class="text-emerald-400">0.183 µs</strong>)</li>
-                <li>&bull; Commande de l'électrovanne (PA5)</li>
-                <li>&bull; Watchdog matériel 30s de coupure</li>
+                <li>&bull; Capteur de sol prévu, intégration matérielle non testée</li>
+                <li>&bull; Inférence TinyML int8 (<strong class="text-emerald-400">55 cycles moyens en Debug</strong>)</li>
+                <li>&bull; Commande relais/pompe à valider sur matériel</li>
+                <li>&bull; Watchdog matériel à valider</li>
               </ul>
             </div>
             <div class="mt-4 pt-3 border-t border-emerald-900/60 text-[11px] text-emerald-400 font-semibold flex items-center gap-1">
-              <span>🔒</span> Fonctionne même en panne 4G/Wi-Fi
+              <span>🔒</span> Décision conçue pour rester locale; coupure radio réelle non testée
             </div>
           </div>
 
@@ -419,7 +419,7 @@
           <div class="flex items-center gap-3">
             <span class="text-2xl">🛰️</span>
             <div>
-              <h2 class="text-xl md:text-2xl font-bold text-white">Données Satellitaires Réelles Copernicus ERA5</h2>
+              <h2 class="text-xl md:text-2xl font-bold text-white">Réanalyse ERA5 via l'API Open-Meteo</h2>
               <p class="text-xs text-cyan-400 font-semibold">Présenté par le Membre 2 &bull; Data Science & Modélisation Climat</p>
             </div>
           </div>
@@ -429,7 +429,7 @@
         <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
           <div class="space-y-4">
             <div class="farm-card p-4 bg-emerald-950/30">
-              <h3 class="text-xs font-bold text-cyan-300 uppercase tracking-wider mb-2">Relevés du Souss (2023 - 2024)</h3>
+            <h3 class="text-xs font-bold text-cyan-300 uppercase tracking-wider mb-2">Série quotidienne du point d'étude (2015–2024)</h3>
               <div class="grid grid-cols-2 gap-2 text-xs">
                 <div class="p-2 rounded bg-emerald-950/70 border border-emerald-900/50">
                   <span class="text-slate-400 block text-[10px]">Coordonnées</span>
@@ -437,52 +437,52 @@
                 </div>
                 <div class="p-2 rounded bg-emerald-950/70 border border-emerald-900/50">
                   <span class="text-slate-400 block text-[10px]">Historique</span>
-                  <span class="text-white font-mono font-bold">731 jours réels</span>
+                  <span class="text-white font-mono font-bold">3 653 jours de réanalyse</span>
                 </div>
                 <div class="p-2 rounded bg-emerald-950/70 border border-emerald-900/50">
                   <span class="text-slate-400 block text-[10px]">ET₀ Moyen</span>
-                  <span class="text-amber-400 font-mono font-bold">5.2 mm / jour</span>
+                  <span class="text-amber-400 font-mono font-bold">5.37 mm / jour (moyenne CSV)</span>
                 </div>
                 <div class="p-2 rounded bg-emerald-950/70 border border-emerald-900/50">
                   <span class="text-slate-400 block text-[10px]">Jours d'Arrosage</span>
-                  <span class="text-emerald-400 font-mono font-bold">86.6% des jours</span>
+                  <span class="text-emerald-400 font-mono font-bold">92.1% selon la règle-label</span>
                 </div>
               </div>
             </div>
 
             <div class="farm-card p-4 bg-cyan-950/20 border border-cyan-800/40">
               <h3 class="text-xs font-bold text-cyan-300 uppercase tracking-wider mb-1 flex items-center gap-1.5">
-                <span>📐</span> Formule FAO-56 Penman-Monteith
+                <span>📐</span> Variable ET₀ fournie par l'API
               </h3>
               <p class="text-[11px] text-slate-300 mb-2">
-                Le standard agronomique pour quantifier les pertes d'eau par évapotranspiration :
+                Le CSV utilise le champ quotidien ET₀ de l'API Open-Meteo; le projet ne recalcule pas Penman–Monteith depuis les mesures brutes.
               </p>
               <div class="p-2.5 rounded bg-emerald-950 text-cyan-300 text-[10px] font-mono text-center border border-cyan-900">
-                ET₀ = [ 0.408·Δ·(Rn - G) + γ·(900/(T+273))·u₂·(es - ea) ] / [ Δ + γ·(1 + 0.34·u₂) ]
+                ET₀/API → règle cible: max(0, 0.85 × ET₀ − pluie efficace) ≥ 2 mm/j
               </div>
             </div>
           </div>
 
           <div class="farm-card p-5 bg-emerald-950/30 flex flex-col justify-between">
-            <h3 class="text-xs font-bold text-white mb-3">Répartition Réelle des Besoins Hydriques</h3>
+            <h3 class="text-xs font-bold text-white mb-3">Répartition des labels produits par la règle</h3>
             <div class="space-y-3 text-xs">
               <div>
                 <div class="flex justify-between mb-1">
                   <span class="text-slate-300">Irrigation Indispensable (Déficit / Chaleur)</span>
-                  <span class="text-emerald-400 font-bold">633 jours (86.6%)</span>
+                    <span class="text-emerald-400 font-bold">3 363 jours (92.1%)</span>
                 </div>
                 <div class="w-full bg-slate-900 h-2.5 rounded-full overflow-hidden border border-emerald-900">
-                  <div class="bg-gradient-to-r from-emerald-500 to-green-400 h-full rounded-full" style="width: 86.6%"></div>
+                  <div class="bg-gradient-to-r from-emerald-500 to-green-400 h-full rounded-full" style="width: 92.1%"></div>
                 </div>
               </div>
 
               <div>
                 <div class="flex justify-between mb-1">
-                  <span class="text-slate-300">Repos Hydrique (Pluie / Humidité &gt; 80%)</span>
-                  <span class="text-cyan-400 font-bold">98 jours (13.4%)</span>
+                  <span class="text-slate-300">Pas d'arrosage selon la règle cible</span>
+                  <span class="text-cyan-400 font-bold">290 jours (7.9%)</span>
                 </div>
                 <div class="w-full bg-slate-900 h-2.5 rounded-full overflow-hidden border border-cyan-900">
-                  <div class="bg-cyan-500 h-full rounded-full" style="width: 13.4%"></div>
+                  <div class="bg-cyan-500 h-full rounded-full" style="width: 7.9%"></div>
                 </div>
               </div>
             </div>
@@ -514,40 +514,40 @@
 
         <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-center">
           <div class="farm-card p-4 bg-emerald-950/40">
-            <h3 class="text-xs font-bold text-slate-300 uppercase tracking-wider mb-3">Tableau Comparatif des Modèles</h3>
+            <h3 class="text-xs font-bold text-slate-300 uppercase tracking-wider mb-3">Fidélité des modèles à la règle (test chronologique)</h3>
             <table class="w-full text-xs text-left">
               <thead>
                 <tr class="border-b border-emerald-800/80 text-emerald-400">
                   <th class="py-2">Algorithme</th>
-                  <th class="py-2">Précision</th>
-                  <th class="py-2">Flash C</th>
-                  <th class="py-2">Microcontrôleur</th>
+                  <th class="py-2">Accuracy</th>
+                  <th class="py-2">Taille du modèle</th>
+                  <th class="py-2">Déploiement</th>
                 </tr>
               </thead>
               <tbody class="divide-y divide-emerald-900/50">
                 <tr class="bg-emerald-900/30 font-bold text-emerald-300">
                   <td class="py-2.5 flex items-center gap-1">🏆 Arbre de Décision</td>
-                  <td class="py-2.5 font-mono">96.72%</td>
-                  <td class="py-2.5 font-mono text-emerald-400">100 octets</td>
-                  <td class="py-2.5 text-emerald-400 font-bold">✅ SÉLECTIONNÉ</td>
+                  <td class="py-2.5 font-mono">99.32%*</td>
+                  <td class="py-2.5 font-mono text-emerald-400">75 B estimés (tableaux int8)</td>
+                  <td class="py-2.5 text-emerald-400 font-bold">✅ C / STM32 testé</td>
                 </tr>
                 <tr class="text-slate-300">
-                  <td class="py-2.5">Forêt Aléatoire (100)</td>
-                  <td class="py-2.5 font-mono">97.27%</td>
-                  <td class="py-2.5 font-mono text-amber-400">~85 Ko</td>
-                  <td class="py-2.5 text-slate-500">Trop lourd</td>
+                  <td class="py-2.5">Forêt aléatoire (50 arbres)</td>
+                  <td class="py-2.5 font-mono">99.32%*</td>
+                  <td class="py-2.5 font-mono text-amber-400">Non mesurée</td>
+                  <td class="py-2.5 text-slate-500">Comparateur Python</td>
                 </tr>
                 <tr class="text-slate-300">
                   <td class="py-2.5">Réseau Neurones (MLP)</td>
-                  <td class="py-2.5 font-mono">97.27%</td>
-                  <td class="py-2.5 font-mono text-red-400">~140 Ko</td>
-                  <td class="py-2.5 text-slate-500">Moteur lourd TFLite</td>
+                  <td class="py-2.5 font-mono">99.45%*</td>
+                  <td class="py-2.5 font-mono text-red-400">Non mesurée</td>
+                  <td class="py-2.5 text-slate-500">Comparateur Python</td>
                 </tr>
               </tbody>
             </table>
 
             <div class="mt-4 p-2.5 rounded-lg bg-emerald-950 border border-emerald-800 text-[11px] text-slate-300">
-              <strong class="text-emerald-400">Frugalité Maximale :</strong> L'arbre de décision offre une précision quasi identique au réseau de neurones (96.72% vs 97.27%) tout en étant <strong>1 400 fois plus compact</strong> et directement traduisible en C ANSI sans framework.
+              <strong class="text-emerald-400">Interprétation :</strong> *Accuracy de fidélité à une cible calculée par règle (les scores ne prouvent pas une qualité agronomique). L'arbre 15 nœuds est exporté en C/int8; les 75 B sont une estimation des tableaux, non une mesure Flash totale.
             </div>
           </div>
 
@@ -555,7 +555,7 @@
             <div class="p-3 rounded-xl bg-emerald-950/60 border border-emerald-800/80 text-xs">
               <span class="text-cyan-300 font-bold block mb-1">1. Pipeline Python d'Entraînement</span>
               <p class="text-slate-400 text-[11px]">
-                Script <code class="text-cyan-300">train_souss_model.py</code> : nettoyage des 731 jours, split 75/25, élagage pour éviter tout surapprentissage.
+                Script <code class="text-cyan-300">train_souss_model.py</code> : 3 653 jours; split chronologique 80/20, test 2023–2024 et validation leave-one-year-out.
               </p>
             </div>
 
@@ -595,30 +595,30 @@
 
         <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-center">
           <div class="farm-card p-5 bg-emerald-950/50">
-            <h3 class="text-xs font-bold text-slate-300 uppercase tracking-wider mb-4 text-center">Matrice de Décision sur 183 Jours Test</h3>
+            <h3 class="text-xs font-bold text-slate-300 uppercase tracking-wider mb-4 text-center">Matrice de fidélité — test chronologique 2023–2024 (731 jours)</h3>
             <div class="grid grid-cols-2 gap-3 text-center">
               <div class="p-3 rounded-xl bg-emerald-900/40 border border-emerald-700/60">
                 <div class="text-xs text-slate-400 mb-1">Vrais Négatifs (VN)</div>
-                <div class="text-2xl font-black text-cyan-400 font-mono">5</div>
-                <div class="text-[10px] text-slate-300 mt-1">Sol humide &bull; Repos</div>
+                <div class="text-2xl font-black text-cyan-400 font-mono">35</div>
+                <div class="text-[10px] text-slate-300 mt-1">Label 0 prédit 0</div>
               </div>
 
               <div class="p-3 rounded-xl bg-amber-950/40 border border-amber-700/50">
                 <div class="text-xs text-amber-400 mb-1">Faux Positifs (FP)</div>
-                <div class="text-2xl font-black text-amber-400 font-mono">3</div>
-                <div class="text-[10px] text-amber-200 mt-1">Sur-arrosage léger (sécuritaire)</div>
+                <div class="text-2xl font-black text-amber-400 font-mono">0</div>
+                <div class="text-[10px] text-amber-200 mt-1">Label 0 prédit 1</div>
               </div>
 
               <div class="p-3 rounded-xl bg-red-950/40 border border-red-700/50">
                 <div class="text-xs text-red-400 mb-1">Faux Négatifs (FN)</div>
-                <div class="text-2xl font-black text-red-400 font-mono">3</div>
-                <div class="text-[10px] text-red-200 mt-1">Manque d'eau (1.7% d'erreur)</div>
+                <div class="text-2xl font-black text-red-400 font-mono">5</div>
+                <div class="text-[10px] text-red-200 mt-1">Label 1 prédit 0</div>
               </div>
 
               <div class="p-3 rounded-xl bg-emerald-900/60 border border-emerald-500">
                 <div class="text-xs text-emerald-300 mb-1">Vrais Positifs (VP)</div>
-                <div class="text-2xl font-black text-emerald-300 font-mono">172</div>
-                <div class="text-[10px] text-emerald-200 mt-1">Besoin détecté avec succès</div>
+                <div class="text-2xl font-black text-emerald-300 font-mono">691</div>
+                <div class="text-[10px] text-emerald-200 mt-1">Label 1 prédit 1</div>
               </div>
             </div>
           </div>
@@ -626,26 +626,26 @@
           <div class="space-y-4">
             <div class="grid grid-cols-3 gap-2 text-center">
               <div class="farm-card p-3 bg-emerald-950">
-                <div class="text-[10px] text-slate-400">Précision Globale</div>
-                <div class="text-lg font-black text-white font-mono">96.72%</div>
+                <div class="text-[10px] text-slate-400">Accuracy</div>
+                <div class="text-lg font-black text-white font-mono">99.32%</div>
               </div>
               <div class="farm-card p-3 bg-emerald-950">
-                <div class="text-[10px] text-slate-400">Sensibilité (Recall)</div>
-                <div class="text-lg font-black text-emerald-400 font-mono">98.3%</div>
+                <div class="text-[10px] text-slate-400">Balanced accuracy</div>
+                <div class="text-lg font-black text-emerald-400 font-mono">99.64%</div>
               </div>
               <div class="farm-card p-3 bg-emerald-950">
-                <div class="text-[10px] text-slate-400">F1-Score</div>
-                <div class="text-lg font-black text-cyan-400 font-mono">0.98</div>
+                <div class="text-[10px] text-slate-400">Macro-F1</div>
+                <div class="text-lg font-black text-cyan-400 font-mono">0.965</div>
               </div>
             </div>
 
             <div class="farm-card p-4 bg-emerald-950/40 text-xs text-slate-300 space-y-2">
-              <div class="font-bold text-cyan-300">Analyse Agronomique :</div>
+              <div class="font-bold text-cyan-300">Interprétation :</div>
               <p class="text-[11px] leading-relaxed">
-                Le système est intraitable sur la détection du stress hydrique : <strong>172 besoins sur 175 ont été satisfaits (98.3% de sensibilité)</strong>.
+                Ces nombres mesurent la fidélité à une étiquette calculée par règle, pas la détection mesurée du stress hydrique. Une ablation sans ET₀/pluie efficace est évaluée séparément.
               </p>
               <p class="text-[11px] text-slate-400 leading-relaxed">
-                Les 3 faux positifs correspondent à une marge de sécurité arrosant préventivement sans danger de noyade.
+                La règle directe sert de référence; les labels ne viennent pas d'observations de culture ou d'humidité du sol.
               </p>
             </div>
           </div>
@@ -671,18 +671,18 @@
 
         <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
           <div class="space-y-3">
-            <h3 class="text-xs font-bold text-slate-300 uppercase tracking-wider">Couches Logicielles du Firmware</h3>
+            <h3 class="text-xs font-bold text-slate-300 uppercase tracking-wider">Architecture cible du firmware (intégration matérielle à compléter)</h3>
             <div class="p-3 rounded-lg bg-emerald-950/60 border-l-4 border-emerald-500 text-xs">
               <span class="text-white font-bold block">1. Boucle d'Arrosage Temps Réel</span>
-              <p class="text-slate-400 text-[11px]">Échantillonnage du sol, calcul de décision et pilotage relais.</p>
+              <p class="text-slate-400 text-[11px]">Boucle prévue : acquisition, décision embarquée et commande; seuls le modèle et son banc ont été testés sur la carte.</p>
             </div>
             <div class="p-3 rounded-lg bg-emerald-950/60 border-l-4 border-cyan-500 text-xs">
               <span class="text-white font-bold block">2. Inférence TinyML C (<code class="text-cyan-300">tinyml_model_souss.h</code>)</span>
               <p class="text-slate-400 text-[11px]">Arbre en C pur, compilé avec FPU simple précision Cortex-M4.</p>
             </div>
             <div class="p-3 rounded-lg bg-emerald-950/60 border-l-4 border-amber-500 text-xs">
-              <span class="text-white font-bold block">3. Watchdog Matériel (30s max)</span>
-              <p class="text-slate-400 text-[11px]">Coupe-circuit autonome garantissant 0% de risque de noyade racinaire.</p>
+              <span class="text-white font-bold block">3. Watchdog (validation à compléter)</span>
+              <p class="text-slate-400 text-[11px]">Le comportement d'arrêt sûr doit encore être confirmé par un essai matériel avec relais/pompe.</p>
             </div>
             <div class="p-3 rounded-lg bg-emerald-950/60 border-l-4 border-purple-500 text-xs">
               <span class="text-white font-bold block">4. Pilotes STM32 HAL / CMSIS</span>
@@ -690,114 +690,51 @@
             </div>
           </div>
 
-          <div class="farm-card p-4 bg-emerald-950/90 font-mono text-[11px] overflow-x-auto text-slate-300 border border-emerald-800">
-            <div class="text-emerald-500 text-[10px] mb-2">// Inférence C pur sans allocation dynamique</div>
-            <span class="text-purple-400">static inline uint8_t</span> <span class="text-emerald-400 font-bold">tinyml_predict_irrigation</span>(<br/>
-            &nbsp;&nbsp;<span class="text-cyan-300">float</span> temp_c, <span class="text-cyan-300">float</span> humidity, <br/>
-            &nbsp;&nbsp;<span class="text-cyan-300">float</span> et0_mm, <span class="text-cyan-300">float</span> soil_raw) {<br/>
-            <br/>
-            &nbsp;&nbsp;<span class="text-purple-400">if</span> (soil_raw &lt;= 2200.0f) {<br/>
-            &nbsp;&nbsp;&nbsp;&nbsp;<span class="text-purple-400">if</span> (et0_mm &gt; 3.2f || temp_c &gt; 28.0f)<br/>
-            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="text-purple-400">return</span> <span class="text-emerald-400 font-bold">1</span>; <span class="text-slate-500">// POMPE ON</span><br/>
-            &nbsp;&nbsp;&nbsp;&nbsp;<span class="text-purple-400">return</span> (humidity &lt; 40.0f) ? <span class="text-emerald-400">1</span> : <span class="text-slate-400">0</span>;<br/>
-            &nbsp;&nbsp;} <span class="text-purple-400">else</span> {<br/>
-            &nbsp;&nbsp;&nbsp;&nbsp;<span class="text-purple-400">if</span> (et0_mm &gt; 7.0f &amp;&amp; humidity &lt; 25.0f)<br/>
-            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="text-purple-400">return</span> <span class="text-emerald-400 font-bold">1</span>; <span class="text-slate-500">// CHERGUI EXTRÊME</span><br/>
-            &nbsp;&nbsp;&nbsp;&nbsp;<span class="text-purple-400">return</span> <span class="text-slate-400 font-bold">0</span>; <span class="text-slate-500">// REPOS</span><br/>
-            &nbsp;&nbsp;}<br/>
-            }
+          <div class="farm-card p-4 bg-emerald-950/90 text-slate-300 border border-emerald-800">
+            <div class="text-emerald-400 text-sm font-bold mb-2">Pipeline TinyML réellement exporté</div>
+            <p class="text-xs mb-3">Le header généré contient un arbre int8 de 15 nœuds et deux fonctions séparées :</p>
+            <code class="text-cyan-300 text-xs">tinyml_quantize_souss_features(float[6], int8[6])<br/>tinyml_predict_souss_int8(int8[6])</code>
+            <p class="text-xs text-slate-400 mt-3">Entrées météo : température moyenne, humidité relative, vent maximal, rayonnement solaire, ET₀ et pluie efficace. Le capteur de sol et le relais ne sont pas dans le test d'équivalence affiché.</p>
           </div>
         </div>
       </div>
     </div>
 
     <!-- ───────────────────────────────────────── -->
-    <!-- SLIDE 8 : Validation Scénarios & Watchdog -->
-    <!-- ───────────────────────────────────────── -->
+    <!-- SLIDE 8 : Équivalence et validation sur STM32 -->
     <div class="slide" id="slide-7" data-member="m1">
       <div class="farm-card p-6 md:p-8">
         <div class="flex items-center justify-between mb-6">
-          <div class="flex items-center gap-3">
-            <span class="text-2xl">🛡️</span>
-            <div>
-              <h2 class="text-xl md:text-2xl font-bold text-white">Validation Scénarisée & Watchdog Anti-Noyade</h2>
-              <p class="text-xs text-emerald-400 font-semibold">Présenté par le Membre 1 &bull; Sécurité Matérielle</p>
-            </div>
+          <div>
+            <h2 class="text-xl md:text-2xl font-bold text-white">Validation int8 sur hôte et sur la NUCLEO-F401RE</h2>
+            <p class="text-xs text-emerald-400 font-semibold">Parité logicielle et mesure DWT en configuration Debug</p>
           </div>
           <span class="badge-farm badge-agro-green">Membre 1</span>
         </div>
-
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <div class="space-y-2">
-            <h3 class="text-xs font-bold text-slate-300 uppercase tracking-wider mb-2">Banc d'Épreuve des 5 Scénarios du Souss</h3>
-            <div class="p-2 rounded-lg bg-emerald-950/60 border border-emerald-900 text-xs flex justify-between items-center">
-              <div>
-                <span class="font-bold text-white">1. Canicule Taroudant</span>
-                <span class="text-[10px] text-slate-400 block">38.5°C, ET₀=7.8 mm/j</span>
-              </div>
-              <span class="badge-farm badge-agro-green">POMPE ON ✅</span>
-            </div>
-
-            <div class="p-2 rounded-lg bg-emerald-950/60 border border-emerald-900 text-xs flex justify-between items-center">
-              <div>
-                <span class="font-bold text-white">2. Hiver Humide</span>
-                <span class="text-[10px] text-slate-400 block">16.0°C, 85% RH, ET₀=1.8</span>
-              </div>
-              <span class="badge-farm badge-agro-water">REPOS (OFF) ✅</span>
-            </div>
-
-            <div class="p-2 rounded-lg bg-emerald-950/60 border border-emerald-900 text-xs flex justify-between items-center">
-              <div>
-                <span class="font-bold text-white">3. Printemps Maraîcher</span>
-                <span class="text-[10px] text-slate-400 block">25.0°C, ET₀=4.6 mm/j</span>
-              </div>
-              <span class="badge-farm badge-agro-green">POMPE ON ✅</span>
-            </div>
-
-            <div class="p-2 rounded-lg bg-emerald-950/60 border border-emerald-900 text-xs flex justify-between items-center">
-              <div>
-                <span class="font-bold text-white">4. Épisode de Chergui</span>
-                <span class="text-[10px] text-slate-400 block">42.0°C, 12% RH, ET₀=9.2</span>
-              </div>
-              <span class="badge-farm badge-agro-chergui">POMPE ON ✅</span>
-            </div>
-
-            <div class="p-2 rounded-lg bg-emerald-950/60 border border-emerald-900 text-xs flex justify-between items-center">
-              <div>
-                <span class="font-bold text-white">5. Automne Tempéré</span>
-                <span class="text-[10px] text-slate-400 block">19.5°C, ET₀=2.3 mm/j</span>
-              </div>
-              <span class="badge-farm badge-agro-water">REPOS (OFF) ✅</span>
-            </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+          <div class="farm-card p-5 bg-emerald-950/50">
+            <h3 class="text-sm font-bold text-cyan-300 mb-3">Équivalence C / Python</h3>
+            <ul class="text-sm text-slate-200 space-y-2">
+              <li>522 vecteurs, 3 132 caractéristiques testées</li>
+              <li>Quantification float → int8 : <strong>0 différence</strong></li>
+              <li>Prédictions int8 C/Python : <strong>0 différence</strong></li>
+            </ul>
+            <p class="text-xs text-slate-400 mt-4">Cette vérification valide l'équivalence de l'export, pas la valeur agronomique des labels.</p>
           </div>
-
-          <div class="farm-card p-5 bg-emerald-950/50 flex flex-col justify-between">
-            <div>
-              <div class="flex items-center justify-between mb-3">
-                <h3 class="text-xs font-bold text-amber-400 uppercase tracking-wider">Test de Panne Injectée (Jour 200)</h3>
-                <span class="badge-farm badge-agro-gold font-mono">Watchdog 30s</span>
-              </div>
-              <p class="text-xs text-slate-300 mb-3">
-                Simulation de 731 jours. Au jour 200, un court-circuit simule un sol anormalement sec de façon permanente ($48^\circ\text{C}$).
-              </p>
-              <div class="p-3 rounded-xl bg-amber-950/30 border border-amber-800/60 text-xs space-y-1.5">
-                <div class="text-amber-300 font-bold flex items-center gap-1.5">
-                  <span>🚨</span> Coupe-Circuit Déclenché :
-                </div>
-                <div class="text-slate-300 text-[11px]">La pompe est physiquement verrouillée à 30.0 secondes.</div>
-                <div class="text-emerald-400 font-bold text-[11px]">Risque d'inondation mesuré : 0.0% !</div>
-              </div>
-            </div>
-
-            <div class="mt-4 pt-3 border-t border-emerald-900 text-center">
-              <span class="text-xs text-slate-400">Score de conformité :</span>
-              <span class="text-sm font-extrabold text-emerald-400 ml-2">5/5 Scénarios Conformes (100%)</span>
-            </div>
+          <div class="farm-card p-5 bg-emerald-950/50">
+            <h3 class="text-sm font-bold text-cyan-300 mb-3">Résultat observé sur la carte</h3>
+            <ul class="text-sm text-slate-200 space-y-2">
+              <li>test_done = 1; erreurs quantification/prédiction = 0</li>
+              <li>Inférence : 55 cycles moyens, 65 maximum</li>
+              <li>Pipeline complet : 676 cycles moyens, 730 maximum</li>
+              <li>Horloge : 84 MHz; mesure Debug avec DWT</li>
+            </ul>
+            <p class="text-xs text-slate-400 mt-4">Le test matériel présenté porte sur le modèle et ses vecteurs. Capteurs, relais, pompe et watchdog demandent une validation physique distincte.</p>
           </div>
         </div>
+        <p class="text-xs text-slate-400 mt-5">La taille Flash/RAM du firmware de test inclut le programme de banc; elle n'est pas l'empreinte isolée du modèle.</p>
       </div>
     </div>
-
     <!-- ───────────────────────────────────────── -->
     <!-- SLIDE 9 : Métriques Matérielles STM32     -->
     <!-- ───────────────────────────────────────── -->
@@ -807,8 +744,8 @@
           <div class="flex items-center gap-3">
             <span class="text-2xl">📊</span>
             <div>
-              <h2 class="text-xl md:text-2xl font-bold text-white">Métriques Embarquées Officielles (Cortex-M4)</h2>
-              <p class="text-xs text-emerald-400 font-semibold">Compilateur ARM-GCC 14.3 &bull; Fréquence 84 MHz</p>
+              <h2 class="text-xl md:text-2xl font-bold text-white">Mesures du banc STM32 (Cortex-M4)</h2>
+              <p class="text-xs text-emerald-400 font-semibold">NUCLEO-F401RE &bull; 84 MHz &bull; configuration Debug</p>
             </div>
           </div>
           <span class="badge-farm badge-agro-green">Membre 1</span>
@@ -816,40 +753,39 @@
 
         <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
           <div class="farm-card p-4 text-center bg-emerald-950/60">
-            <span class="text-xs text-slate-400 block mb-1">Mémoire Flash (.text)</span>
-            <span class="text-2xl font-black text-emerald-400 font-mono">100 o</span>
-            <span class="text-[10px] text-slate-400 block mt-1">sur 512 Ko (0.019%)</span>
+            <span class="text-xs text-slate-400 block mb-1">Flash du banc Debug</span>
+            <span class="text-2xl font-black text-emerald-400 font-mono">25 020 B</span>
+            <span class="text-[10px] text-slate-400 block mt-1">text + data; vecteurs inclus</span>
           </div>
 
           <div class="farm-card p-4 text-center bg-emerald-950/60">
-            <span class="text-xs text-slate-400 block mb-1">RAM Dynamique</span>
-            <span class="text-2xl font-black text-cyan-400 font-mono">0 octet</span>
-            <span class="text-[10px] text-slate-400 block mt-1">aucun malloc (zéro fuite)</span>
+            <span class="text-xs text-slate-400 block mb-1">RAM statique du banc</span>
+            <span class="text-2xl font-black text-cyan-400 font-mono">1 680 B</span>
+            <span class="text-[10px] text-slate-400 block mt-1">data + bss; pile exclue</span>
           </div>
 
           <div class="farm-card p-4 text-center bg-emerald-950/60">
-            <span class="text-xs text-slate-400 block mb-1">Latence d'Inférence</span>
-            <span class="text-2xl font-black text-yellow-400 font-mono">0.183 µs</span>
-            <span class="text-[10px] text-slate-400 block mt-1">15.4 cycles CPU @ 84MHz</span>
+            <span class="text-xs text-slate-400 block mb-1">Inférence seule (DWT)</span>
+            <span class="text-2xl font-black text-yellow-400 font-mono">55 cycles</span>
+            <span class="text-[10px] text-slate-400 block mt-1">moyenne; max 65 (0.774 µs)</span>
           </div>
 
           <div class="farm-card p-4 text-center bg-emerald-950/60">
-            <span class="text-xs text-slate-400 block mb-1">Watchdog Sécurité</span>
-            <span class="text-2xl font-black text-amber-400 font-mono">30 s</span>
-            <span class="text-[10px] text-slate-400 block mt-1">coupe-circuit anti-noyade</span>
+            <span class="text-xs text-slate-400 block mb-1">Pipeline complet (DWT)</span>
+            <span class="text-2xl font-black text-amber-400 font-mono">676 cycles</span>
+            <span class="text-[10px] text-slate-400 block mt-1">moyenne; max 730 (8.69 µs)</span>
           </div>
         </div>
 
         <div class="farm-card p-4 bg-emerald-950/80 border border-emerald-800 text-xs">
           <div class="text-emerald-300 font-mono text-[11px] mb-1">
-            $ arm-none-eabi-size -B stm32_inference_cortex_m4.o
+            $ arm-none-eabi-size SoussInt8BenchMX.elf
           </div>
           <div class="text-emerald-400 font-mono text-xs">
-            text: 100 bytes | data: 0 bytes | bss: 0 bytes | Total Flash = 0.019% de la puce
+            Debug: text=25008, data=12, bss=1668 | Release: text=21404, data=12, bss=1668
           </div>
           <p class="text-slate-400 text-[11px] mt-2">
-            Mesuré via les registres matériels <code class="text-emerald-300">DWT-&gt;CYCCNT</code>. 
-            L'inférence en 183 nanosecondes est <strong>plus de 250 000 fois plus rapide qu'une requête Cloud</strong>, consommant une énergie négligeable (~milliwatts).
+            Cycles mesurés via <code class="text-emerald-300">DWT-&gt;CYCCNT</code> en Debug. Les tailles sont celles du firmware de banc avec vecteurs de test, pas l'empreinte isolée du modèle. La mesure Release de latence reste à relever séparément.
           </p>
         </div>
       </div>
@@ -883,12 +819,12 @@
             <tbody class="divide-y divide-emerald-900/50">
               <tr>
                 <td class="py-2.5 font-semibold text-white">Latence de Décision</td>
-                <td class="py-2.5 text-emerald-400 font-bold font-mono">0.183 µs (quasi-instantanée)</td>
-                <td class="py-2.5 text-slate-400 font-mono">100 à 500 ms (dépend du réseau)</td>
+                <td class="py-2.5 text-emerald-400 font-bold font-mono">55 cycles moyens / 0.655 µs (Debug)</td>
+                <td class="py-2.5 text-slate-400 font-mono">Non mesurée; dépend du réseau</td>
               </tr>
               <tr>
                 <td class="py-2.5 font-semibold text-white">Dépendance à Internet</td>
-                <td class="py-2.5 text-emerald-400 font-bold">❌ AUCUNE (100% hors-ligne)</td>
+                <td class="py-2.5 text-emerald-400 font-bold">La décision locale ne nécessite pas de requête cloud</td>
                 <td class="py-2.5 text-red-400 font-bold">⚠️ OBLIGATOIRE (Panne si coupure)</td>
               </tr>
               <tr>
@@ -1013,56 +949,23 @@
         </div>
 
         <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-center">
-          <div class="space-y-4">
-            <div class="farm-card p-5 bg-emerald-950/50">
-              <h3 class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-3">Consommation Annuelle d'Eau (365 Jours Souss)</h3>
-              
-              <!-- Seuil fixe -->
-              <div class="mb-4">
-                <div class="flex justify-between text-xs mb-1">
-                  <span class="text-slate-300">Minuterie Calendaire Classique</span>
-                  <span class="text-red-400 font-mono font-bold">4 305 L / parcelle</span>
-                </div>
-                <div class="w-full bg-slate-900 h-3 rounded-full overflow-hidden border border-red-900">
-                  <div class="bg-red-500 h-full rounded-full" style="width: 100%"></div>
-                </div>
-              </div>
-
-              <!-- Edge AI -->
-              <div>
-                <div class="flex justify-between text-xs mb-1">
-                  <span class="text-slate-300">Notre Système Edge AI TinyML</span>
-                  <span class="text-emerald-400 font-mono font-bold">2 914 L / parcelle</span>
-                </div>
-                <div class="w-full bg-slate-900 h-3 rounded-full overflow-hidden border border-emerald-900">
-                  <div class="bg-emerald-500 h-full rounded-full" style="width: 67.7%"></div>
-                </div>
-              </div>
-
-              <!-- Économie nette -->
-              <div class="mt-5 p-3 rounded-xl bg-emerald-950/80 border border-emerald-600 flex items-center justify-between">
-                <div>
-                  <div class="text-xs text-emerald-300 font-bold">ÉCONOMIE NETTE RÉALISÉE :</div>
-                  <div class="text-[11px] text-slate-300">1 391 Litres préservés par an</div>
-                </div>
-                <div class="text-2xl font-black text-emerald-400 font-mono">-32.3%</div>
-              </div>
-            </div>
+          <div class="farm-card p-5 bg-emerald-950/50 overflow-x-auto">
+            <h3 class="text-xs font-bold text-slate-300 uppercase tracking-wider mb-3">90 jours simulés · moyenne ± écart-type · 10 graines</h3>
+            <table class="w-full text-xs text-left">
+              <thead><tr class="border-b border-emerald-800 text-emerald-300"><th class="py-2">Scénario</th><th>TinyML (m³/ha)</th><th>Règle (m³/ha)</th><th>Stress TinyML (j)</th></tr></thead>
+              <tbody class="text-slate-200">
+                <tr><td class="py-2">Sécheresse</td><td>5 040 ± 0</td><td>5 040 ± 0</td><td>0</td></tr>
+                <tr><td class="py-2">Chergui</td><td>8 206 ± 19</td><td>8 206 ± 19</td><td>0.5 ± 0.5</td></tr>
+                <tr><td class="py-2">Pluie</td><td>50 ± 100.3</td><td>50 ± 100.3</td><td>1.8 ± 3.3</td></tr>
+              </tbody>
+            </table>
           </div>
-
           <div class="space-y-3">
-            <div class="p-3.5 rounded-xl bg-emerald-950/60 border border-emerald-800 text-xs">
-              <span class="text-purple-300 font-bold block mb-1">Réduction des Pertes Évaporatives :</span>
-              <p class="text-slate-400 text-[11px] leading-relaxed">
-                Le script <code class="text-purple-300">benchmark_eau.py</code> confirme que l'arrosage ciblé à l'aube (03h-07h) évite l'évaporation diurne en plein soleil, générant <strong>15% à 32.3% d'économie d'eau réelle</strong>.
-              </p>
+            <div class="p-4 rounded-xl bg-emerald-950/60 border border-emerald-800 text-xs text-slate-300">
+              <strong class="text-cyan-300">Comparaisons :</strong> horaire fixe, seuil d'humidité, règle directe, planification Edge ET₀ et TinyML. Les sorties incluent l'eau appliquée, les jours de stress et les arrosages.
             </div>
-
-            <div class="p-3.5 rounded-xl bg-emerald-950/60 border border-emerald-800 text-xs">
-              <span class="text-cyan-300 font-bold block mb-1">Impact sur 10 Hectares Maraîchers :</span>
-              <p class="text-slate-400 text-[11px] leading-relaxed">
-                Représente plus de <strong>13 900 m³ d'eau économisés par an</strong> et un allègement direct de la facture énergétique des motopompes de forage.
-              </p>
+            <div class="p-4 rounded-xl bg-amber-950/40 border border-amber-800 text-xs text-slate-300">
+              <strong class="text-amber-300">Dose simulée :</strong> contrôleur commun, impulsions de 30 min entre 04:00 et 08:00 jusqu'à 40 % d'humidité (sécurité sous 20 %). Météo/sol/pompe sont simulés; l'horaire fixe sous-arrose en sécheresse, donc les écarts d'eau ne sont pas à stress égal. Aucune économie terrain n'est démontrée.
             </div>
           </div>
         </div>
@@ -1087,19 +990,19 @@
             <h3 class="text-xs font-bold text-emerald-400 uppercase tracking-wider mb-3">Réalisations Concrètes</h3>
             <ul class="text-xs text-slate-300 space-y-2">
               <li class="flex items-center gap-2">
-                <span class="text-emerald-400 font-bold">✅</span> <strong>Modèle Frugal :</strong> 100 octets Flash, 0 RAM dynamique, 96.72% précision.
+                <span class="text-emerald-400 font-bold">✅</span> <strong>Modèle Frugal :</strong> arbre 15 nœuds; 75 B estimés pour tableaux int8, hors code/runtime.
               </li>
               <li class="flex items-center gap-2">
-                <span class="text-emerald-400 font-bold">✅</span> <strong>Données Copernicus Réelles :</strong> 731 jours intégrés avec calcul FAO-56 ($ET_0$).
+                <span class="text-emerald-400 font-bold">✅</span> <strong>Données traçables :</strong> 3 653 dates ERA5 via Open-Meteo (2015–2024), sans téléchargement direct du CDS.
               </li>
               <li class="flex items-center gap-2">
-                <span class="text-emerald-400 font-bold">✅</span> <strong>Latence Record :</strong> Inférence en 0.183 µs (15 cycles CPU @ 84MHz).
+                <span class="text-emerald-400 font-bold">✅</span> <strong>Test STM32 :</strong> 0 erreur sur 522 vecteurs; 55 cycles moyens en Debug.
               </li>
               <li class="flex items-center gap-2">
-                <span class="text-emerald-400 font-bold">✅</span> <strong>Sécurité Watchdog :</strong> Coupure automatique 30s, 0% risque inondation.
+                <span class="text-emerald-400 font-bold">✅</span> <strong>À compléter :</strong> test matériel du watchdog, de la pompe et des capteurs.
               </li>
               <li class="flex items-center gap-2">
-                <span class="text-emerald-400 font-bold">✅</span> <strong>Économie d'Eau Prouvée :</strong> Réduction de 32.3% par rapport aux minuteries.
+                <span class="text-emerald-400 font-bold">✅</span> <strong>Benchmark :</strong> scénarios comparés en simulation; aucune économie terrain revendiquée.
               </li>
             </ul>
           </div>
@@ -1134,7 +1037,7 @@
 
         <div class="mt-6 p-4 rounded-xl bg-gradient-to-r from-emerald-950 via-green-950 to-teal-950 border border-emerald-700/60 text-center">
           <p class="text-xs md:text-sm text-emerald-200 font-medium italic">
-            "Une intelligence artificielle frugale de 100 octets peut gérer l'irrigation d'une ferme entière, sans Cloud, sans Internet et en préservant 32% d'eau. C'est l'avenir de l'agriculture sobre et résiliente."
+            "Le prototype montre comment exécuter une décision TinyML sur STM32 et organiser une supervision Fog. La parité embarquée est vérifiée; les gains d'eau restent à mesurer sur une vraie parcelle."
           </p>
         </div>
       </div>

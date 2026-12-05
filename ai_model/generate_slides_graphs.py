@@ -18,10 +18,18 @@ import matplotlib.patches as mpatches
 import numpy as np
 import os
 import sys
+import json
 
 # Répertoire de sortie
 OUTPUT_DIR = os.path.join(os.path.dirname(__file__), "..", "docs", "schemas")
 os.makedirs(OUTPUT_DIR, exist_ok=True)
+METRICS_PATH = os.path.join(os.path.dirname(__file__), "evaluation_souss.json")
+if not os.path.isfile(METRICS_PATH):
+    raise FileNotFoundError("Lancez d'abord train_souss_model.py pour produire evaluation_souss.json")
+with open(METRICS_PATH, encoding="utf-8") as metrics_file:
+    metrics = json.load(metrics_file)
+tree_metrics = metrics["decision_tree"]
+baseline_metrics = metrics["baseline_majoritaire"]
 
 plt.style.use('dark_background')
 COULEUR_EDGE = '#00D4FF'
@@ -43,9 +51,9 @@ fig, ax = plt.subplots(figsize=(10, 6))
 fig.patch.set_facecolor('#1a1a2e')
 ax.set_facecolor('#16213e')
 
-modeles = ['Arbre de\nDécision\n(TinyML)', 'Random\nForest', 'MLP\n(Réseau de\nNeurones)']
-precisions = [96.72, 97.27, 97.27]
-couleurs = [COULEUR_EDGE, '#8B5CF6', '#EC4899']
+modeles = ['Baseline\nmajoritaire', 'Arbre de\nDécision\n(TinyML)']
+precisions = [100 * baseline_metrics['balanced_accuracy'], 100 * tree_metrics['balanced_accuracy']]
+couleurs = [COULEUR_SEUIL, COULEUR_EDGE]
 
 barres = ax.bar(modeles, precisions, color=couleurs, edgecolor='white', linewidth=0.5,
                 width=0.5, zorder=3)
@@ -56,13 +64,9 @@ for barre, prec in zip(barres, precisions):
             f'{prec:.2f}%', ha='center', va='bottom', color='white',
             fontsize=14, fontweight='bold')
 
-# Ligne de référence
-ax.axhline(y=95, color='yellow', linestyle='--', linewidth=1.5, alpha=0.7, zorder=2)
-ax.text(2.4, 95.2, 'Seuil min. 95%', color='yellow', fontsize=10, ha='right')
-
-ax.set_ylim(90, 100)
-ax.set_ylabel('Précision (%)', color='white', fontsize=13)
-ax.set_title('Comparaison des Modèles ML\nDonnées Copernicus ERA5 — Région du Souss (731 jours)',
+ax.set_ylim(0, 100)
+ax.set_ylabel('Balanced accuracy (%)', color='white', fontsize=13)
+ax.set_title(f"Évaluation chronologique — {metrics['test_rows']} dates récentes\nBalanced accuracy (jeu source : {', '.join(metrics['data_source'])})",
              color='white', fontsize=14, fontweight='bold', pad=15)
 ax.tick_params(colors='white', labelsize=12)
 ax.grid(axis='y', alpha=0.3, zorder=1)
@@ -71,10 +75,8 @@ ax.spines['top'].set_visible(False)
 ax.spines['right'].set_visible(False)
 ax.spines['left'].set_color('gray')
 
-# Badge "déployé sur STM32"
-ax.annotate('✓ Déployé\nsur STM32', xy=(0, 96.72), xytext=(0.5, 93),
-            color=COULEUR_EDGE, fontsize=10, ha='center',
-            arrowprops=dict(arrowstyle='->', color=COULEUR_EDGE, lw=1.5))
+ax.text(0.5, -0.20, 'Comparaison limitée aux métriques réellement calculées',
+        transform=ax.transAxes, color='#cccccc', ha='center', fontsize=9)
 
 fichier1 = os.path.join(OUTPUT_DIR, "slide_comparaison_modeles.png")
 plt.tight_layout()
@@ -91,8 +93,8 @@ fig, ax = plt.subplots(figsize=(8, 6))
 fig.patch.set_facecolor('#1a1a2e')
 ax.set_facecolor('#16213e')
 
-# Matrice réelle issue de train_souss_model.py
-cm = np.array([[5, 3], [3, 172]])
+# Matrice calculée par train_souss_model.py (lignes = réalité, colonnes = prédiction)
+cm = np.array(tree_metrics['confusion_matrix_labels_0_1'])
 cm_norm = cm.astype('float') / cm.sum(axis=1)[:, np.newaxis]
 
 # Couleurs personnalisées
@@ -116,7 +118,7 @@ ax.set_xticklabels(classes, color='white', fontsize=11)
 ax.set_yticklabels(classes, color='white', fontsize=11)
 ax.set_xlabel('Prédiction', color='white', fontsize=13, labelpad=10)
 ax.set_ylabel('Réalité', color='white', fontsize=13, labelpad=10)
-ax.set_title('Matrice de Confusion — Arbre de Décision TinyML\nDonnées réelles Copernicus Souss (183 échantillons test)',
+ax.set_title(f"Matrice de confusion — Arbre TinyML\nTest chronologique : {metrics['test_rows']} dates ({metrics['test_date_start']} à {metrics['test_date_end']})",
              color='white', fontsize=13, fontweight='bold', pad=15)
 ax.set_xlim(-0.5, 1.5)
 ax.set_ylim(-0.5, 1.5)
@@ -170,11 +172,11 @@ ax1.set_facecolor('#16213e')
 ax1.plot(jours, conso_seuil_cum, color=COULEUR_SEUIL, linewidth=2.5,
          label='Seuil Fixe (arrosage naïf)', zorder=3)
 ax1.plot(jours, conso_edge_cum, color=COULEUR_EDGE, linewidth=2.5,
-         label='Edge AI (TinyML STM32)', zorder=3)
+         label='Règle illustrative (pas une mesure)', zorder=3)
 ax1.fill_between(jours, conso_edge_cum, conso_seuil_cum, alpha=0.15, color=COULEUR_OK,
                  label=f'Économie d\'eau')
 ax1.set_ylabel('Consommation cumulée (L)', color='white', fontsize=12)
-ax1.set_title('Benchmark : Seuil Fixe vs Edge AI — Simulation 365 jours\nRégion du Souss (Maroc) — Données Copernicus ERA5',
+ax1.set_title('Exemple synthétique sur 365 jours — paramètres simulés\nNe représente ni une mesure terrain ni une évaluation du modèle',
               color='white', fontsize=13, fontweight='bold')
 ax1.legend(facecolor='#1a1a2e', edgecolor='gray', labelcolor='white', fontsize=11)
 ax1.tick_params(colors='white')
@@ -229,99 +231,33 @@ fichier3 = os.path.join(OUTPUT_DIR, "slide_benchmark_eau_365jours.png")
 plt.savefig(fichier3, dpi=150, bbox_inches='tight', facecolor='#1a1a2e')
 plt.close()
 print(f"   [OK] Sauvegardé : {fichier3}")
-print(f"   [INFO] Économie simulée : {economie_finale:.0f} L ({pct_economie:.1f}%) sur 365 jours")
+print(f"   [INFO] Résultat illustratif uniquement : {economie_finale:.0f} L ({pct_economie:.1f}%) sur 365 jours")
 
 # ============================================================
 # GRAPHIQUE 4 : Métriques embarquées STM32 (Slide Membre 1)
 # ============================================================
-print("\n[4/4] Génération graphique métriques embarquées STM32...")
+print("\n[4/4] Génération du panneau de mesures embarquées...")
 
-fig, axes = plt.subplots(1, 3, figsize=(14, 6))
+fig, ax = plt.subplots(figsize=(10, 5))
 fig.patch.set_facecolor('#1a1a2e')
-fig.suptitle('Métriques Embarquées Officielles — STM32 Nucleo-F401RE\n(ARM Cortex-M4 @ 84 MHz — Compilateur arm-none-eabi-gcc 14.3)',
-             color='white', fontsize=13, fontweight='bold', y=1.02)
-
-# --- Jauge Flash ---
-ax = axes[0]
 ax.set_facecolor('#16213e')
-flash_utilise = 100  # bytes
-flash_total = 512 * 1024  # 512 Ko
-pct_flash = flash_utilise / flash_total * 100  # 0.019%
-
-taille_total_bar = 100
-taille_utilise_bar = max(1, pct_flash)  # min 1% pour visibilité
-
-ax.barh(['Firmware'], [flash_total / 1024], color='#333355', height=0.4)
-ax.barh(['Firmware'], [flash_utilise / 1024], color=COULEUR_EDGE, height=0.4,
-        label=f'Utilisé : {flash_utilise} bytes ({pct_flash:.3f}%)')
-ax.set_xlim(0, 512)
-ax.set_xlabel('Flash (Ko)', color='white', fontsize=11)
-ax.set_title('Empreinte\nFlash', color='white', fontsize=12, fontweight='bold')
-ax.tick_params(colors='white')
-ax.spines['bottom'].set_color('gray')
-ax.spines['left'].set_color('gray')
-ax.spines['top'].set_visible(False)
-ax.spines['right'].set_visible(False)
-ax.text(5, 0, f'{flash_utilise} bytes\n({pct_flash:.3f}% de 512 Ko)',
-        va='center', color='white', fontsize=10, fontweight='bold')
-ax.set_yticks([])
-
-# Grande annotation
-ax.text(256, -0.5, '✓ Reste 99.98% libre\npour l\'OS / RTOS',
-        ha='center', color=COULEUR_OK, fontsize=10)
-
-# --- Jauge RAM ---
-ax = axes[1]
-ax.set_facecolor('#16213e')
-ax.bar(['malloc\n(tas)', 'Stack\nappel'], [0, 12], color=[COULEUR_OK, COULEUR_EDGE], alpha=0.85,
-       width=0.4, edgecolor='white', linewidth=0.5)
-ax.set_ylim(0, 100)
-ax.set_ylabel('RAM utilisée (bytes)', color='white', fontsize=11)
-ax.set_title('Empreinte\nRAM Dynamique', color='white', fontsize=12, fontweight='bold')
-ax.tick_params(colors='white')
-ax.spines['bottom'].set_color('gray')
-ax.spines['left'].set_color('gray')
-ax.spines['top'].set_visible(False)
-ax.spines['right'].set_visible(False)
-ax.text(0, 2, '0 octets\n(0 malloc)', ha='center', va='bottom', color='white',
-        fontsize=11, fontweight='bold')
-ax.text(1, 14, '~12 bytes\n(registres)', ha='center', va='bottom', color='white',
-        fontsize=11, fontweight='bold')
-ax.text(0.5, 60, '✓ Zéro allocation\ndynamique\n(sûr pour RTOS)',
-        ha='center', color=COULEUR_OK, fontsize=11, fontweight='bold')
-
-# --- Latence ---
-ax = axes[2]
-ax.set_facecolor('#16213e')
-categories = ['Edge AI\n(TinyML\nSTM32)', 'Cloud\nML\n(latence\nréseau)', 'MCU\nTimer\n(1 ms)']
-latences = [0.183, 50000.0, 1000.0]  # µs
-couleurs_lat = [COULEUR_EDGE, COULEUR_SEUIL, '#8B5CF6']
-
-# Échelle log pour montrer la différence
-barres = ax.bar(categories, latences, color=couleurs_lat, alpha=0.85,
-                edgecolor='white', linewidth=0.5)
-ax.set_yscale('log')
-ax.set_ylabel('Latence (µs) — échelle log', color='white', fontsize=11)
-ax.set_title('Latence\nd\'Inférence', color='white', fontsize=12, fontweight='bold')
-ax.tick_params(colors='white')
-ax.spines['bottom'].set_color('gray')
-ax.spines['left'].set_color('gray')
-ax.spines['top'].set_visible(False)
-ax.spines['right'].set_visible(False)
-ax.grid(axis='y', alpha=0.2)
-
-for barre, lat in zip(barres, latences):
-    if lat < 1:
-        label = f'{lat:.3f} µs'
-    elif lat < 1000:
-        label = f'{lat:.0f} µs'
-    else:
-        label = f'{lat/1000:.0f} ms'
-    ax.text(barre.get_x() + barre.get_width()/2, lat * 2,
-            label, ha='center', va='bottom', color='white', fontsize=11, fontweight='bold')
-
-ax.text(0, 0.05, '273× plus\nrapide\nque 50ms', ha='center', color=COULEUR_OK,
-        fontsize=9, transform=ax.get_xaxis_transform())
+ax.axis('off')
+ax.set_title('Mesures STM32 à relever sur la carte', color='white', fontsize=16,
+             fontweight='bold', pad=18)
+mesures = [
+    ('Flash', 'À mesurer avec la taille du binaire compilé (.map)'),
+    ('RAM / pile', 'À mesurer dans le linker map et pendant l’exécution'),
+    ('Temps d’inférence', 'À mesurer avec DWT ou un timer sur la cible'),
+    ('Énergie', 'À mesurer sur carte, avec protocole et charge décrits'),
+]
+for idx, (label, description) in enumerate(mesures):
+    y = 0.80 - idx * 0.19
+    ax.text(0.08, y, label, transform=ax.transAxes, color=COULEUR_EDGE,
+            fontsize=13, fontweight='bold', va='center')
+    ax.text(0.35, y, description, transform=ax.transAxes, color='white',
+            fontsize=12, va='center')
+ax.text(0.5, 0.05, 'Aucune valeur matérielle n’est publiée tant qu’elle n’a pas été mesurée.',
+        transform=ax.transAxes, color='#cccccc', fontsize=10, ha='center')
 
 plt.tight_layout(pad=2.0)
 fichier4 = os.path.join(OUTPUT_DIR, "slide_metriques_stm32.png")
@@ -344,14 +280,10 @@ print(f"    → {fichier3}")
 print(f"  Slide Membre 1 — Métriques STM32 :")
 print(f"    → {fichier4}")
 print("=" * 60)
-print(f"\n  RÉSUMÉ ÉCONOMIES D'EAU (Souss, 365 jours) :")
-print(f"    Seuil fixe        : {conso_seuil_cum[-1]:.0f} L consommés")
-print(f"    Edge AI TinyML    : {conso_edge_cum[-1]:.0f} L consommés")
-print(f"    Économie          : {economie_finale:.0f} L ({pct_economie:.1f}%)")
-print(f"\n  MÉTRIQUES OFFICIELLES MEMBRE 1 (ARM Cortex-M4) :")
-print(f"    Flash utilisé     : 100 bytes (0.019% de 512 Ko)")
-print(f"    RAM dynamique     : 0 octets (0 malloc)")
-print(f"    Latence inférence : 0.183 µs (15.4 cycles @ 84 MHz)")
-print(f"    Watchdog sécurité : 30s max — 1 incident maîtrisé sur 731j")
+print(f"\n  RÉSULTAT SYNTHÉTIQUE (illustratif, pas une mesure terrain) :")
+print(f"    Économie calculée : {economie_finale:.0f} L ({pct_economie:.1f}%) sur 365 jours")
+print(f"\n  ÉVALUATION LOGICIELLE (jeu de test chronologique) :")
+print(f"    Balanced accuracy : {tree_metrics['balanced_accuracy']:.3f}")
+print(f"    Macro F1          : {tree_metrics['macro_f1']:.3f}")
 print("=" * 60)
 print("\n[DONE] Tous les graphiques sont prêts pour la soutenance !")

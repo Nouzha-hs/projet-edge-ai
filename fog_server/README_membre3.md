@@ -15,9 +15,12 @@ STM32 / décision --"PUMP=ON/OFF"--> bridge --MQTT souss/pump--> simulateur (la 
 
 | Topic MQTT | Sens | Contenu |
 |---|---|---|
-| `souss/sensors` | simulateur → broker | JSON : `hour, t, rh, wind, rad, et0, soil, pump, scenario` |
-| `souss/pump` | bridge / dashboard → simulateur | `ON` ou `OFF` |
-| `souss/stm32/log` | bridge → broker | lignes de log de la STM32 (si carte) |
+| `souss/sensors` | simulateur → broker → bridge | JSON : `source_time` (Unix), `stream_id`, `seq`, `t, rh, wind, rad, et0, soil, p_eff...` ; QoS 1 |
+| `souss/pump` | bridge / dashboard → simulateur | `ON` ou `OFF` ; QoS 1, sans retained |
+| `souss/stm32/log` | bridge → broker | lignes de log de la STM32 (si carte) ; QoS 1 |
+| `souss/fog/health` | bridge → dashboard | état Edge/Fog retained : connexion MQTT, activité UART, âge des mesures, décisions et compteurs d'anomalies ; Last Will `offline` |
+| `souss/fog/status` | bridge → broker | `online` / `offline` à la connexion/déconnexion normale |
+| `souss/fog/summary` | bridge Fog → consommateurs analytiques | agrégats périodiques (moyenne/min/max météo, humidité du sol, ratio pompe), sans mesures individuelles |
 
 ## 2. Fichiers
 
@@ -25,6 +28,7 @@ STM32 / décision --"PUMP=ON/OFF"--> bridge --MQTT souss/pump--> simulateur (la 
 |---|---|
 | `mosquitto.conf` | Broker MQTT (port 1883, accès anonyme local) |
 | `simulateur_souss.py` | Météo du Souss : scénarios canicule (38°C), Chergui (42°C), matinée d'hiver (16°C), assèchement du sol, pompe |
+| `souss_outbox.sqlite3` | File locale SQLite créée à l'exécution ; mesures conservées jusqu'à l'accusé MQTT QoS 1 (fichier ignoré par Git) |
 | `bridge_serial_mqtt.py` | Pont série STM32 ↔ MQTT (mode test `--fake-stm32` sans carte) |
 | `flow_souss.json` | Flow Node-RED (Dashboard 2.0) : jauge température, courbes ET₀ et humidité du sol, état de la pompe, interrupteur manuel, log CSV |
 | `decisions.csv` | Journal des mesures et de l'état de la pompe |
@@ -46,6 +50,14 @@ pip install paho-mqtt pyserial matplotlib
 ```
 
 Options utiles du simulateur : `--scenario canicule|chergui|hiver`, `--interval` (secondes réelles par pas de 30 min simulées), `--days`, `--soil0` (humidité initiale), `--dry-run` (sans MQTT).
+
+Le bridge exige un identifiant de flux, un numéro de séquence croissant et des valeurs numériques dans les plages configurées. Les mesures de plus de 60 s (par défaut) ne sont pas envoyées à la STM32, mais restent accessibles aux autres abonnés MQTT pour l'historique. Ajuster avec `--max-age 120`.
+
+Le dashboard ajoute un panneau « Supervision Edge-Fog » alimenté par `souss/fog/health`. Il indique la santé de la chaîne, l'âge de la dernière mesure et les compteurs de mesures rejetées, périmées ou manquantes. L'intervalle est réglable avec `--health-interval 5`.
+
+La passerelle calcule aussi des fenêtres d'agrégation Fog (moyenne, minimum, maximum et ratio pompe) et publie `souss/fog/summary`. Le tableau de bord affiche le résumé. Cette séparation illustre le traitement local : l'Edge reçoit les mesures fraîches nécessaires aux décisions, alors qu'un futur service Cloud peut s'abonner aux statistiques agrégées. Le Cloud n'est pas déployé dans ce prototype. L'intervalle se règle avec `--summary-interval 60`.
+
+Si le broker tombe, le simulateur continue et sauvegarde les mesures dans `fog_server/souss_outbox.sqlite3`. À la reconnexion, elles sont republiées dans l'ordre avec QoS 1. Paramètres : `--outbox chemin.sqlite3`, `--outbox-max-rows 100000` et `--outbox-batch 25`. La file est bornée ; si elle est pleine, les plus anciennes mesures sont supprimées. QoS 1 garantit une livraison au moins une fois : les consommateurs doivent utiliser `stream_id` et `seq` pour repérer d'éventuels doublons après une coupure.
 
 ## 4. Benchmark écologique
 
@@ -79,6 +91,7 @@ Autres graines testées (1, 7, 123) : économie de 11.7 % à 14.9 % avec pertes,
 - Paramètres estimés, à remplacer par des valeurs réelles si disponibles : débit de pompe 4 mm/h, 1 mm = 2 % d'humidité, 1 mm = 10 m³/ha, pas de pluie.
 - **L'ET₀ est une approximation simplifiée**, pas l'ET₀ FAO-56 issue de Copernicus ERA5 (Membre 2). À remplacer quand elle est disponible.
 - **Pas de carte STM32 physique** dans cette démonstration : la décision est produite par `fake_decision` du bridge (règle simple), pas par le modèle TinyML de Membre 1. Les valeurs de latence et de mémoire de la STM32 ne sont pas mesurées ici.
+- Le `OFF` publié par le bridge après un silence STM32 met à jour l'état MQTT ; il ne commande pas directement le relais. La coupure matérielle doit être garantie par le watchdog local du firmware STM32.
 - Le format des messages série (`T=..,RH=..` / `PUMP=ON`) est un protocole par défaut, à confirmer avec Membre 1.
 
 ## 6. Dépendances avec les autres membres

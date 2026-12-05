@@ -1,7 +1,7 @@
 /**
  * @file test_simulation_souss_main.c
  * @brief Benchmark TinyML pour la région du SOUSS sur STM32 Nucleo-F401RE (Membre 1)
- * @details Utilise les variables Copernicus (T, Humidité, Vent, Rayonnement, ET0)
+ * @details Utilise cinq vecteurs météo de démonstration (T, Humidité, Vent, Rayonnement, ET0)
  *          Mesure la latence d'inférence en cycles d'horloge CPU avec DWT->CYCCNT.
  */
 
@@ -32,10 +32,12 @@ static void DWT_Init(void) {
 
 void App_Init(void) {
     DWT_Init();
+    uint32_t total_cycles = 0;
+    uint32_t max_cycles = 0;
 
     printf("\r\n===================================================================\r\n");
     printf("   PROJET EDGE AI : IRRIGATION INTELLIGENTE DU SOUSS (MAROC)       \r\n");
-    printf("   Donnees Climatiques Copernicus ERA5 & ET0 FAO-56               \r\n");
+    printf("   Vecteurs climatiques de demonstration - source a confirmer      \r\n");
     printf("   Cible : STM32 Nucleo-F401RE (ARM Cortex-M4 @ 84 MHz)           \r\n");
     printf("===================================================================\r\n\r\n");
 
@@ -54,16 +56,22 @@ void App_Init(void) {
             sc->humidity_mean_pct,
             sc->wind_speed_max_ms,
             sc->solar_radiation_mj,
-            sc->et0_fao_mm
+            sc->et0_fao_mm,
+            sc->p_eff_mm
         );
 
         uint32_t elapsed_cycles = DWT->CYCCNT - start_cycles;
+        total_cycles += elapsed_cycles;
+        if (elapsed_cycles > max_cycles) {
+            max_cycles = elapsed_cycles;
+        }
         float latency_us = (float)elapsed_cycles / 84.0f; /* 84 MHz = 84 cycles/us */
 
         printf("[%u/5] %s\r\n", (unsigned)(i + 1), sc->scenario_name);
         printf("      Contexte  : %s\r\n", sc->agronomic_context);
-        printf("      Entrees   : Temp=%.1f C | Hum=%.0f %% | Vent=%.1f m/s | Rad=%.1f MJ | ET0=%.2f mm/j\r\n",
-               sc->temp_mean_c, sc->humidity_mean_pct, sc->wind_speed_max_ms, sc->solar_radiation_mj, sc->et0_fao_mm);
+        printf("      Entrees   : Temp=%.1f C | Hum=%.0f %% | Vent=%.1f m/s | Rad=%.1f MJ | ET0=%.2f | P_eff=%.2f mm/j\r\n",
+               sc->temp_mean_c, sc->humidity_mean_pct, sc->wind_speed_max_ms, sc->solar_radiation_mj,
+               sc->et0_fao_mm, sc->p_eff_mm);
         printf("      Decision  : %s\r\n", action ? ">>> POMPE ACTIVEE (Irrigation requise)" : "--- POMPE ARRETEE (Pas d'arrosage)");
         printf("      Metriques : %lu cycles CPU (%.2f microsecondes) | %s\r\n\r\n",
                elapsed_cycles, latency_us, (action == sc->expected_action) ? "VALIDE" : "A REVOIR");
@@ -73,9 +81,13 @@ void App_Init(void) {
 
     printf("===================================================================\r\n");
     printf("  BILAN EMBARQUE CORTEX-M4 POUR LA REGION DU SOUSS :\r\n");
-    printf("  - Latence moyenne par decision : < 0.6 microseconde !\r\n");
-    printf("  - Empreinte RAM statique       : 0 octet de heap (aucun malloc)\r\n");
-    printf("  - Empreinte Flash              : < 1.2 Ko sur 512 Ko disponibles\r\n");
+    printf("  - Moyenne des %u appels : %lu cycles (%.3f microsecondes)\r\n",
+           (unsigned)SOUSS_NUM_SCENARIOS,
+           (unsigned long)(total_cycles / SOUSS_NUM_SCENARIOS),
+           ((float)total_cycles / (float)SOUSS_NUM_SCENARIOS) / 84.0f);
+    printf("  - Maximum observe sur ces appels : %lu cycles (%.3f microsecondes)\r\n",
+           (unsigned long)max_cycles, (float)max_cycles / 84.0f);
+    printf("  - Flash et RAM : a relever dans le fichier .map du build\r\n");
     printf("===================================================================\r\n");
 }
 
