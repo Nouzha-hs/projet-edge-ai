@@ -929,6 +929,21 @@
             </div>
           </div>
         </div>
+
+        <div class="mt-4 grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+          <div class="p-3 rounded-lg bg-slate-950/70 border border-purple-800/40">
+            <div class="text-purple-300 font-bold mb-1">⏱️ Latence simulée (PC hôte)</div>
+            <div class="text-slate-300 font-mono">Edge : 5,78 ms · Fog : 50,98 ms · Cloud : 200,30 ms</div>
+          </div>
+          <div class="p-3 rounded-lg bg-slate-950/70 border border-purple-800/40">
+            <div class="text-purple-300 font-bold mb-1">📦 Compaction des messages (3 parcelles)</div>
+            <div class="text-slate-300 font-mono">303 octets (CSV) &rarr; 155 octets (JSON) = <strong class="text-emerald-400">-48,8 %</strong></div>
+          </div>
+          <div class="p-3 rounded-lg bg-slate-950/70 border border-purple-800/40">
+            <div class="text-purple-300 font-bold mb-1">🔌 Coupure Internet simulée (30 s)</div>
+            <div class="text-slate-300 font-mono">3 décisions Edge en cache · 0 perdu / 3 resynchronisés</div>
+          </div>
+        </div>
       </div>
     </div>
 

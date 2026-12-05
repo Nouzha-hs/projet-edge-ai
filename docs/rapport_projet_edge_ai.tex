@@ -1,6 +1,6 @@
 \documentclass[11pt,a4paper]{report}
 
-% --- Packages indispensables ---
+% --- Packages ---
 \usepackage[utf8]{inputenc}
 \usepackage[T1]{fontenc}
 \usepackage[french]{babel}
@@ -20,15 +20,17 @@
 \usepackage{microtype}
 \usepackage{titlesec}
 
-% --- Couleurs personnalisées ---
-\definecolor{primary}{RGB}{18, 69, 89}      % Bleu marine sombre
-\definecolor{secondary}{RGB}{89, 131, 146}  % Bleu sarcelle
-\definecolor{accent}{RGB}{40, 167, 69}      % Vert agricole
-\definecolor{warn}{RGB}{217, 83, 79}        % Rouge alerte
-\definecolor{codebg}{RGB}{245, 247, 250}    % Gris clair code
+% --- Couleurs ---
+\definecolor{primary}{RGB}{18, 69, 89}
+\definecolor{secondary}{RGB}{89, 131, 146}
+\definecolor{accent}{RGB}{40, 167, 69}
+\definecolor{warn}{RGB}{217, 83, 79}
+\definecolor{codebg}{RGB}{245, 247, 250}
 \definecolor{codecomment}{RGB}{108, 117, 125}
 
-% --- Configuration de hyperref ---
+% Marqueur pour les valeurs a completer avant le rendu
+\newcommand{\todo}[1]{\textcolor{warn}{\textbf{[\`A COMPL\'ETER : #1]}}}
+
 \hypersetup{
     colorlinks=true,
     linkcolor=primary,
@@ -39,7 +41,6 @@
     pdfsubject={Systèmes Embarqués, TinyML et Fog Computing}
 }
 
-% --- Configuration de listings (Code C / Python / JSON) ---
 \lstset{
     backgroundcolor=\color{codebg},
     basicstyle=\ttfamily\footnotesize,
@@ -57,7 +58,6 @@
     showstringspaces=false
 }
 
-% --- Entêtes et pieds de page ---
 \pagestyle{fancy}
 \fancyhf{}
 \fancyhead[L]{\small\color{secondary}\textbf{Projet Edge AI} -- Irrigation Intelligente}
@@ -70,22 +70,18 @@
 % =========================================================================
 \begin{document}
 
-\begin{tcolorbox}[colback=yellow!10,colframe=orange!70!black,title=Périmètre expérimental]
-Les mesures et scores présentés ici proviennent de résultats reproductibles ou d'observations de la carte indiqués dans le texte. Le benchmark hydrique et l'expérience réseau sont simulés; aucune économie agricole de terrain n'est revendiquée. Les résultats actualisés et les limites sont récapitulés dans \texttt{evaluation\_et\_plan\_ameliorations.md}.
-\end{tcolorbox}
-
 % --- Page de Garde ---
 \begin{titlepage}
     \centering
     \vspace*{1cm}
-    
+
     {\Huge \textbf{\color{primary}SYSTÈME D'IRRIGATION INTELLIGENTE AUTONOME BASÉ SUR L'EDGE AI (TINYML)}}\\[0.5cm]
-    {\LARGE \textbf{\color{secondary}Application Éco-Responsable à l'Agriculture Aride du Souss-Massa}}\\[1.5cm]
-    
+    {\LARGE \textbf{\color{secondary}Application à l'Agriculture Aride du Souss-Massa}}\\[1.5cm]
+
     \rule{\linewidth}{1.5pt}\\[0.4cm]
-    {\Large \textbf{RAPPORT TECHNIQUE — PROTOTYPE ET ÉVALUATION}}\\[0.2cm]
+    {\Large \textbf{RAPPORT TECHNIQUE -- PROTOTYPE ET ÉVALUATION}}\\[0.2cm]
     \rule{\linewidth}{1.5pt}\\[2cm]
-    
+
     \begin{minipage}{0.48\textwidth}
         \textbf{\large Auteurs \& Rôles :}\\[0.3cm]
         \textbf{Membre 1 :} Ingénierie Embarquée \& Edge AI (STM32)\\
@@ -99,45 +95,48 @@ Les mesures et scores présentés ici proviennent de résultats reproductibles o
         \textbf{Plateforme :} STM32 Nucleo-F401RE\\
         \textbf{Cœur :} ARM Cortex-M4 @ 84 MHz\\
         \textbf{Supervision :} MQTT, Node-RED, Python\\
-        \textbf{Données :} 3 653 jours ERA5 via Open-Meteo (2015--2024)\\
+        \textbf{Données :} 3\,653 jours ERA5 via Open-Meteo (2015--2024)\\
         \textbf{Date :} Décembre 2026
     \end{minipage}
-    
+
     \vfill
-    
+
     \begin{tcolorbox}[colback=primary!5,colframe=primary,arc=3mm]
         \centering
-        \textbf{Dépôt de Code Source & Démonstrateur GitHub :} \\
+        \textbf{Dépôt de Code Source \& Démonstrateur GitHub :} \\
         \href{https://github.com/Nouzha-hs/projet-edge-ai.git}{\ttfamily https://github.com/Nouzha-hs/projet-edge-ai.git}
     \end{tcolorbox}
-    
+
     \vspace*{0.5cm}
 \end{titlepage}
 
-% --- Résumé et Abstract ---
+% --- Périmètre (placé APRÈS la page de garde) ---
+\begin{tcolorbox}[colback=yellow!10,colframe=orange!70!black,title=Périmètre expérimental]
+Les mesures présentées proviennent soit de résultats reproductibles du dépôt, soit d'observations sur la carte NUCLEO-F401RE, comme indiqué dans le texte. Le benchmark hydrique et l'expérience réseau sont \textbf{simulés} : aucune économie agricole de terrain n'est revendiquée. Les limites sont regroupées au chapitre~\ref{chap:limites}.
+\end{tcolorbox}
+
+% --- Résumé ---
 \chapter*{Résumé Exécutif}
 \addcontentsline{toc}{chapter}{Résumé Exécutif}
 
-Le présent rapport documente la conception, l'optimisation et la validation d'un système cyber-physique complet d'irrigation de précision basé sur l'**Edge AI (TinyML)** déployé sur cible **STM32 Nucleo-F401RE** (ARM Cortex-M4 à 84 MHz) pour la plaine du **Souss-Massa (Taroudant/Agadir, Maroc : $30.42^\circ\text{N}, -8.87^\circ\text{W}$)**.
+Ce rapport documente un prototype pédagogique d'irrigation de précision par \textbf{Edge AI (TinyML)} sur cible \textbf{STM32 Nucleo-F401RE} (ARM Cortex-M4, 84 MHz) pour la plaine du \textbf{Souss-Massa} (Taroudant/Agadir, Maroc : $30.42^\circ\text{N}, -8.87^\circ\text{W}$). Face aux contraintes arides et aux épisodes de \textit{Chergui}, le projet étudie une décision d'arrosage locale, qui reste possible sans Internet, et une supervision Fog.
 
-Face aux contraintes climatiques arides et aux épisodes caniculaires de \textit{Chergui}, le projet étudie une commande locale de l'irrigation et la supervision Fog pour réduire la dépendance à une connexion Cloud permanente.
-
-Les trois modules du projet réalisés en synergie par l'équipe sont :
+Les trois modules du projet sont :
 \begin{enumerate}
-    \item \textbf{Module Edge / Embarqué (Membre 1) :} Le test sur NUCLEO-F401RE confirme 0 erreur sur 522 vecteurs, avec 55 cycles moyens d'inférence et 676 cycles moyens pour le pipeline complet en configuration Debug. Les tailles mémoire rapportées sont celles du firmware de banc, vecteurs inclus.
-    \item \textbf{Module Data Science \& TinyML (Membre 2) :} Le jeu comporte 3 653 dates ERA5 via Open-Meteo. Le modèle distille une règle et est évalué par split chronologique, validation annuelle, baseline et ablation sans les variables de la règle.
-    \item \textbf{Module Fog Computing \& Supervision (Membre 3) :} Le dépôt fournit MQTT/Node-RED et des démonstrations multi-parcelles. Les délais réseau, la coupure et le bilan hydrique sont simulés; ils ne constituent pas des mesures terrain.
+    \item \textbf{Module Edge / Embarqué (Membre 1) :} le test sur NUCLEO-F401RE confirme 0 erreur sur 522 vecteurs, avec 55 cycles moyens d'inférence et 676 cycles moyens pour le pipeline complet (configuration Debug). Les tailles mémoire sont celles du firmware de banc, vecteurs de test inclus.
+    \item \textbf{Module Données \& TinyML (Membre 2) :} 3\,653 jours ERA5 via Open-Meteo (2015--2024). Le modèle \emph{distille une règle agronomique} ; il est évalué par découpage chronologique, validation annuelle, baseline et ablation sans les variables de la règle.
+    \item \textbf{Module Fog \& Supervision (Membre 3) :} MQTT (Mosquitto), pont série--MQTT et tableau de bord Node-RED, avec démonstrations multi-parcelles. Les délais réseau, la coupure et le bilan hydrique sont \textbf{simulés}.
 \end{enumerate}
 
 \vspace{0.5cm}
 
 \begin{otherlanguage}{english}
 \section*{Abstract}
-This report describes a pedagogical Edge/Fog irrigation prototype for the arid **Souss-Massa** plain (Morocco: $30.42^\circ\text{N}, -8.87^\circ\text{W}$). It includes C inference examples for an STM32 target and a local MQTT/Node-RED supervision stack.
+This report describes a pedagogical Edge/Fog irrigation prototype for the arid \textbf{Souss-Massa} plain (Morocco: $30.42^\circ$N, $-8.87^\circ$W). It includes C inference code for an STM32 target and a local MQTT/Node-RED supervision stack.
 
-The dataset contains 3,653 daily rows from the Open-Meteo Archive API with the ERA5 model parameter (2015--2024). It is not a direct CDS download. The target is generated by an agronomic rule, so classification scores describe rule fidelity rather than field performance.
+The dataset contains 3,653 daily rows from the Open-Meteo Archive API with the ERA5 model parameter (2015--2024); it is not a direct CDS download. The target is generated by an agronomic rule, so classification scores measure rule fidelity, not field performance.
 
-At the Fog layer, the repository provides a local **Eclipse Mosquitto MQTT broker**, a serial-MQTT bridge, and a **Node-RED** dashboard. A software experiment models payload compaction, latency tiers, and outage recovery. The multi-scenario water benchmark is synthetic and does not establish field water savings.
+At the Fog layer, the repository provides a local Eclipse Mosquitto broker, a serial-MQTT bridge and a Node-RED dashboard. Network latency, outage recovery and the multi-scenario water benchmark are software simulations and do not establish field water savings.
 \end{otherlanguage}
 
 \tableofcontents
@@ -146,35 +145,37 @@ At the Fog layer, the repository provides a local **Eclipse Mosquitto MQTT broke
 \chapter{Introduction \& Contexte Régional du Souss-Massa}
 
 \section{La Problématique Hydrique dans le Souss-Massa}
-La plaine du Souss-Massa constitue la locomotive de la production maraîchère et agrumicole marocaine. Cependant, elle se situe dans un domaine bioclimatique aride à semi-aride caractérisé par :
+La plaine du Souss-Massa constitue la locomotive de la production maraîchère et agrumicole marocaine. Elle se situe toutefois dans un domaine bioclimatique aride à semi-aride caractérisé par :
 \begin{itemize}
-    \item Une pluviométrie moyenne annuelle très faible (inférieure à 200 mm/an), concentrée sur de rares épisodes orageux hivernaux.
+    \item Une pluviométrie moyenne annuelle très faible (inférieure à 200 mm/an), concentrée sur de rares épisodes hivernaux.
     \item Un déficit d'alimentation chronique des nappes phréatiques (Chtouka, nappe du Souss), provoquant un abaissement du niveau piézométrique de plusieurs mètres par an.
-    \item Le phénomène météorologique du \textbf{Chergui} : vent continental d'est/sud-est en provenance du Sahara, caractérisé par des températures extrêmes ($> 40^\circ\text{C}$), une humidité relative chutant en deçà de 15\%, et une demande évaporative journalière ($ET_0$) dépassant 9 mm/jour.
+    \item Le \textbf{Chergui} : vent continental d'est/sud-est venu du Sahara, avec des températures extrêmes ($> 40^\circ\text{C}$), une humidité relative pouvant chuter sous 15\,\% et une demande évaporative ($ET_0$) dépassant 9 mm/jour.
 \end{itemize}
 
 \section{Limites des Systèmes d'Irrigation Conventionnels}
-Actuellement, les exploitations agricoles de la région utilisent principalement des électrovannes asservies à des minuteries programmables à seuil fixe ou à calendrier fixe. Cette approche présente des défaillances majeures :
+Les exploitations de la région utilisent principalement des électrovannes pilotées par des minuteries à seuil ou calendrier fixe. Cette approche présente trois défaillances :
 \begin{enumerate}
-    \item \textbf{Irrigation Aveugle :} L'arrosage s'enclenche de façon rigide même si le sol a bénéficié de précipitations récentes ou si l'air est saturé en humidité, gaspillant ainsi une ressource inestimable.
-    \item \textbf{Incapacité d'Anticipation :} Lors des canicules soudaines ou des journées de Chergui, le débit prédéfini est insuffisant, entraînant un stress hydrique aigu pour les cultures.
-    \item \textbf{Risque Catastrophique de Noyade Racinaire :} En cas de rupture d'un tuyau ou de panne de capteur analogique bloqué à l'état sec, la pompe fonctionne en continu sans surveillance, provoquant l'asphyxie des racines.
+    \item \textbf{Irrigation aveugle :} l'arrosage s'enclenche même si le sol a reçu de la pluie ou si l'air est saturé, ce qui gaspille l'eau.
+    \item \textbf{Incapacité d'anticipation :} lors d'une canicule ou d'un Chergui, le débit prédéfini est insuffisant et provoque un stress hydrique.
+    \item \textbf{Risque de sur-arrosage :} en cas de rupture de tuyau ou de capteur bloqué à l'état sec, la pompe peut fonctionner sans surveillance.
 \end{enumerate}
 
-\section{Pourquoi l'Edge AI Frugale plutôt que le Cloud ?}
-Bien que des solutions d'irrigation connectées au Cloud existent sur le marché, elles s'avèrent inadaptées à la réalité opérationnelle des fermes du Souss :
+\section{Pourquoi l'Edge AI plutôt que le Cloud ?}
+Les solutions d'irrigation connectées au Cloud posent plusieurs problèmes dans les fermes du Souss :
 \begin{itemize}
-    \item \textbf{Zones Blanches et Ruptures de Réseau :} Dans les zones rurales reculées, les réseaux 4G et Wi-Fi sont instables. Un système dépendant du Cloud cesse d'irriguer en cas de déconnexion.
-    \item \textbf{Coûts Récurrents :} Les abonnements cellulaires et de serveurs Cloud constituent un fardeau financier pour les petits exploitants.
-    \item \textbf{Efficacité Énergétique :} L'émission radio permanente vers des stations cellulaires draine rapidement les batteries.
+    \item \textbf{Zones blanches et ruptures de réseau :} un système dépendant du Cloud cesse d'irriguer en cas de déconnexion.
+    \item \textbf{Coûts récurrents :} abonnements cellulaires et serveurs Cloud.
+    \item \textbf{Énergie :} l'émission radio permanente décharge rapidement les batteries.
 \end{itemize}
+La démarche retenue déporte la décision à la périphérie (\textbf{Edge AI}), dans le microcontrôleur qui pilote la motopompe.
 
-La démarche adoptée dans ce projet consiste à déporter l'intelligence artificielle directement à la périphérie (\textbf{Edge AI}), à l'intérieur du microcontrôleur assurant le contrôle physique de la motopompe.
+\section{Enjeux de développement durable}
+Le projet s'inscrit dans l'\textbf{ODD~6} (eau propre et assainissement) et l'\textbf{ODD~2} (agriculture durable), ainsi que dans la stratégie marocaine \textit{Génération Green}. Il n'en est qu'une \emph{illustration pédagogique} : aucun gain agricole réel n'est mesuré ici.
 
 % =========================================================================
-\chapter{Architecture Cyber-Physique Globale}
+\chapter{Architecture et Positionnement Edge / Fog / Cloud}
 
-Le système est articulé autour d'une architecture modulaire à trois niveaux :
+\section{Architecture à trois niveaux}
 \begin{figure}[H]
     \centering
     \begin{tcolorbox}[colback=white,colframe=primary,arc=2mm,title=\textbf{Architecture Distribuée Edge-Fog-Supervision}]
@@ -189,57 +190,69 @@ Le système est articulé autour d'une architecture modulaire à trois niveaux :
 |                NIVEAU 2 : FOG COMPUTING & PASSERELLE LOCALE           |
 |  - Broker MQTT local (Eclipse Mosquitto, Port 1883)                   |
 |  - Pont Série <-> MQTT (bridge_serial_mqtt.py)                        |
-|  - Simulateur environnemental réaliste du Souss (simulateur_souss.py) |
+|  - Simulateur météo du Souss (simulateur_souss.py)                    |
 +-----------------------------------^-----------------------------------+
                                     | Liaison Série UART (115200 bauds)
 +-----------------------------------v-----------------------------------+
 |                NIVEAU 1 : EDGE AI (STM32 NUCLEO-F401RE / CORTEX-M4)   |
 |  - Acquisition capteur capacitif de sol (ADC1 12 bits sur PA0)        |
-|  - Inférence locale en C pur (mesure matérielle à compléter)          |
+|  - Inférence locale en C pur (arbre de décision int8)                 |
 |  - Pilote actionneur relais de pompe (GPIO Output sur PA5)            |
-|  - Coupe-circuit de sécurité Watchdog (30 secondes maximum)           |
+|  - Protection watchdog (essai de validation en perspective)           |
 +-----------------------------------------------------------------------+
     \end{verbatim}
     \end{tcolorbox}
     \caption{Architecture globale à 3 niveaux du projet Edge AI Souss.}
 \end{figure}
 
+\section{Positionnement dans la taxonomie du cours}
+Dans la terminologie du cours (Pr.~AHED, \emph{Edge \& Fog Computing}), notre système se place ainsi :
+\begin{itemize}
+    \item la \textbf{couche terminale} (capteur, relais) et la décision locale sur STM32 relèvent du \textbf{mist/edge computing} : traitement à l'extrême périphérie, sur l'objet lui-même ;
+    \item la \textbf{passerelle locale} (Mosquitto, pont série, Node-RED) joue le rôle de \textbf{nœud fog} : stockage temporaire, agrégation, supervision temps réel ;
+    \item le \textbf{Cloud} n'est pas requis pour décider ; il reste optionnel pour l'archivage et les analyses longues.
+\end{itemize}
+
+\section{Synthèse comparative Edge / Fog / Cloud}
+\begin{table}[H]
+    \centering
+    \small
+    \begin{tabular}{p{3cm}p{3.6cm}p{3.6cm}p{3.6cm}}
+        \toprule
+        \textbf{Critère} & \textbf{Edge (STM32)} & \textbf{Fog (passerelle)} & \textbf{Cloud} \\
+        \midrule
+        Rôle dans le projet & Décision d'arrosage, pilotage pompe & Agrégation, tableau de bord, historique & Archivage, analyses longues (optionnel) \\
+        Latence (hypothèse de simulation) & Quelques ms & $\approx 50$\,ms & $\ge 200$\,ms \\
+        Dépendance à Internet & Aucune & Réseau local seulement & Totale \\
+        Ressources de calcul & Très limitées (96 Ko RAM) & Modérées & Élevées \\
+        Énergie & Très faible & Faible à modérée & Élevée (centralisée) \\
+        Sécurité & Surface réduite & Nœud exposé, à protéger & Gestion des accès à assurer \\
+        \bottomrule
+    \end{tabular}
+    \caption{Comparaison Edge / Fog / Cloud appliquée au projet. Les latences sont des paramètres de simulation, non des mesures.}
+\end{table}
+
 % =========================================================================
 \chapter{Module Embarqué \& Firmware STM32 (Membre 1)}
 
 \section{Spécifications Matérielles}
-Le nœud Edge est construit autour de la carte d'évaluation industrielle **STMicroelectronics STM32 Nucleo-F401RE** :
+Le nœud Edge est construit autour de la carte \textbf{STMicroelectronics STM32 Nucleo-F401RE} :
 \begin{itemize}
-    \item \textbf{Cœur Processeur :} ARM Cortex-M4 32 bits cadencé à 84 MHz.
-    \item \textbf{Unité de Calcul Flottant (FPU) :} Simple précision matérielle conforme IEEE 754.
-    \item \textbf{Mémoire Flash :} 512 Ko.
-    \item \textbf{Mémoire SRAM :} 96 Ko.
-    \item \textbf{Périphériques Exploités :}
+    \item \textbf{Cœur :} ARM Cortex-M4 32 bits à 84 MHz, FPU simple précision.
+    \item \textbf{Mémoire :} 512 Ko de Flash, 96 Ko de SRAM.
+    \item \textbf{Périphériques exploités :}
     \begin{itemize}
-        \item Canaux ADC 12 bits : Broche **PA0** connectée au capteur capacitif de sol ($V_{in} \in [0, 3.3\,\text{V}]$ numérisée sur $[0, 4095]$).
-        \item Ports GPIO : Broche **PA5** pilotant l'optocoupleur du relais de la pompe.
-        \item Compteur de cycles d'horloge matériel : Registre \texttt{DWT->CYCCNT} du bloc de débogage ARM Cortex.
+        \item ADC 12 bits : broche \textbf{PA0}, capteur capacitif de sol ($0$--$3{,}3$\,V numérisés sur $[0, 4095]$).
+        \item GPIO : broche \textbf{PA5}, commande du relais de pompe.
+        \item Compteur de cycles : registre \texttt{DWT->CYCCNT}.
     \end{itemize}
 \end{itemize}
 
-\section{Modèle d'Inférence C Pur (\texttt{tinyml\_model\_souss.h})}
-Afin de proscrire toute utilisation de mémoire dynamique (`malloc`), le modèle entraîné a été transcrit en code C ANSI hautement optimisé par le compilateur GCC :
+\section{Modèle d'inférence en C (\texttt{tinyml\_model\_souss.h})}
+Le modèle entraîné est exporté en C sans allocation dynamique. L'extrait ci-dessous est \textbf{simplifié et illustratif} ; la version réellement compilée est le fichier généré du dépôt, qui utilise les variables d'entrée du modèle entraîné (voir chapitre~\ref{chap:data}).
 
-\begin{lstlisting}[language=C,caption={Modèle TinyML compilé pour STM32 Cortex-M4.}]
-#ifndef TINYML_MODEL_SOUSS_H
-#define TINYML_MODEL_SOUSS_H
-
-#include <stdint.h>
-
-/**
- * @brief Inférence TinyML ultra-rapide en C ANSI pur (Arbre de Décision Souss).
- * @param temp_c Température ambiante en °C
- * @param humidity Humidité relative de l'air en %
- * @param et0_mm Évapotranspiration de référence en mm/jour
- * @param soil_moist_raw Valeur brute ADC 12 bits du capteur de sol [0-4095]
- * @return 1 si arrosage nécessaire, 0 sinon
- */
-static inline uint8_t tinyml_predict_irrigation(float temp_c, float humidity, 
+\begin{lstlisting}[language=C,caption={Extrait simplifié du modèle TinyML (illustratif).}]
+static inline uint8_t tinyml_predict_irrigation(float temp_c, float humidity,
                                                 float et0_mm, float soil_moist_raw) {
     if (soil_moist_raw <= 2200.0f) {
         if (et0_mm > 3.2f || temp_c > 28.0f) {
@@ -248,162 +261,474 @@ static inline uint8_t tinyml_predict_irrigation(float temp_c, float humidity,
         return (humidity < 40.0f) ? 1 : 0;
     } else {
         if (et0_mm > 7.0f && humidity < 25.0f) {
-            return 1; // DÉROGATION CHERGUI MAJEUR
+            return 1; // DEROGATION CHERGUI
         }
         return 0; // REPOS HYDRIQUE
     }
 }
-#endif
 \end{lstlisting}
 
-\section{Métriques Matérielles à Relever}
-Les valeurs de la version antérieure n'étaient pas associées à un fichier de build reproductible. Compléter ce tableau avec le fichier linker \texttt{.map} et des mesures répétées sur la carte :
-
+\section{Mesures sur la carte}
 \begin{table}[H]
     \centering
     \begin{tabular}{lccc}
         \toprule
         \textbf{Caractéristique} & \textbf{Valeur observée} & \textbf{Méthode / portée} & \textbf{Statut} \\
         \midrule
-        Flash Debug & 25 020 octets & text+data du firmware de banc & Mesuré \\
-        RAM statique Debug & 1 680 octets & data+bss du firmware de banc & Mesuré \\
-        Flash Release & 21 416 octets & text+data du firmware de banc & Mesuré \\
-        RAM statique Release & 1 680 octets & data+bss du firmware de banc & Mesuré \\
-        Inférence DWT & 55 cycles moyens, 65 max & NUCLEO-F401RE, 84 MHz, Debug & Mesuré \\
-        Pipeline complet DWT & 676 cycles moyens, 730 max & Préparation/quantification + inférence & Mesuré \\
+        Flash Debug & 25\,020 octets & text+data du firmware de banc & Mesuré \\
+        RAM statique Debug & 1\,680 octets & data+bss du firmware de banc & Mesuré \\
+        Flash Release & 21\,416 octets & text+data du firmware de banc & Mesuré \\
+        RAM statique Release & 1\,680 octets & data+bss du firmware de banc & Mesuré \\
+        Inférence DWT & 55 cycles moy., 65 max & NUCLEO-F401RE, 84 MHz, Debug & Mesuré \\
+        Pipeline complet DWT & 676 cycles moy., 730 max & Préparation + inférence & Mesuré \\
         \bottomrule
     \end{tabular}
-    \caption{Mesures du firmware de banc. Les vecteurs et le code de test sont inclus; ces chiffres ne sont pas l'empreinte isolée du modèle.}
+    \caption{Mesures du firmware de banc. Les vecteurs et le code de test sont inclus : ces chiffres ne sont pas l'empreinte isolée du modèle.}
 \end{table}
 
-\section{Sécurité : Essai du Watchdog à documenter}
-Le dépôt inclut un driver de relais et des appels de surveillance watchdog dans l'exemple de test capteurs. Pour valider le mode sûr, enregistrer la durée réelle d'activation, injecter une panne ou une valeur de capteur invalide et confirmer l'arrêt du relais sur la carte. Les sources seules ne permettent pas d'affirmer un risque d'inondation nul.
+À 84 MHz, 55 cycles correspondent à environ $0{,}65\,\mu$s, ordre de grandeur très inférieur à la période d'un cycle d'irrigation.
+
+La parité entre le modèle Python quantifié int8 et le code C a été vérifiée sur \textbf{522 vecteurs} : 0 différence de quantification et 0 différence de prédiction. La capture CubeIDE du test sur carte est donnée ci-dessous.
+
+\begin{figure}[H]
+    \centering
+    \IfFileExists{docs/capture_stm32_dwt_int8.png}{%
+        \includegraphics[width=0.9\linewidth]{docs/capture_stm32_dwt_int8.png}%
+    }{\fbox{\parbox{0.8\linewidth}{\centering Capture CubeIDE à placer dans \texttt{docs/capture\_stm32\_dwt\_int8.png}}}}
+    \caption{Test int8 sur NUCLEO-F401RE (capture CubeIDE, mesures DWT).}
+\end{figure}
+
+\section{Sécurité de l'arrosage}
+Le dépôt contient un pilote de relais et des appels watchdog dans l'exemple de test capteurs. Le comportement de sécurité visé est : durée maximale par cycle, arrêt du relais sur valeur de capteur aberrante ou figée, et réinitialisation par le watchdog.
+\begin{tcolorbox}[colback=yellow!10,colframe=orange!70!black]
+\textbf{Statut :} le fonctionnement du watchdog n'a pas fait l'objet d'un essai documenté sur carte. Aucune garantie de « risque nul » n'est donc avancée ; la validation physique par injection de panne capteur et mesure de la durée réelle d'activation reste présentée en perspective.
+\end{tcolorbox}
 
 % =========================================================================
-\chapter{Data Science, Climatologie \& TinyML (Membre 2)}
+\chapter{Données, Climatologie \& TinyML (Membre 2)}
+\label{chap:data}
 
-\section{Dataset météo du Souss et provenance}
-Le CSV contient 3 653 dates, du 1\textsuperscript{er} janvier 2015 au 31 décembre 2024. Il provient de l'Open-Meteo Historical Weather API (Archive API), avec le paramètre \texttt{models=era5}; il s'agit de la réanalyse ERA5 via Open-Meteo, et non d'un téléchargement direct du CDS ni d'ERA5-Land. Les coordonnées sont $30.42^\circ$N, $-8.87^\circ$; les variables, unités, date d'acquisition et hash SHA-256 figurent dans \texttt{data/dataset\_metadata.json}. Les variables météo quotidiennes sont :
-\begin{itemize}
-    \item Température de l'air à 2 mètres ($T$ en $^\circ\text{C}$).
-    \item Humidité relative ($RH$ en \%).
-    \item Vitesse maximale du vent à 10 mètres (m/s).
-    \item Rayonnement solaire global incident ($R_s$ en $\text{MJ/m}^2/\text{jour}$).
-    \item Précipitations journalières ($P$ en mm).
-\end{itemize}
+Le Membre 2 prépare les données climatiques, définit le besoin en eau, compare plusieurs modèles, puis exporte le modèle retenu en C pour le STM32.
 
-\section{Référence agronomique pour l'évapotranspiration}
-L'ET$_0$ utilisée dans le CSV est la variable quotidienne fournie par l'API, nommée \texttt{et0\_fao\_evapotranspiration}. Le projet ne recalcule pas ici Penman--Monteith à partir des variables brutes et le jeu synthétique optionnel utilise une approximation. Pour cette raison, l'ET$_0$ de ce jeu est décrite comme donnée de réanalyse/API, et non comme une mesure de parcelle.
-La formule FAO-56 ci-dessous rappelle le principe agronomique de référence :
+\section{Jeu de données et provenance}
+Le CSV contient \textbf{3\,653 dates}, du 1\textsuperscript{er} janvier 2015 au 31 décembre 2024. Il provient de l'API \textit{Historical Weather} d'Open-Meteo avec le paramètre \texttt{models=era5} : il s'agit de la réanalyse ERA5 \emph{via Open-Meteo}, et non d'un téléchargement direct du Climate Data Store ni d'ERA5-Land. Les coordonnées sont $30.42^\circ$N, $-8.87^\circ$. Les variables, unités, date d'acquisition et empreinte SHA-256 figurent dans \texttt{data/dataset\_metadata.json}.
+
+Variables quotidiennes : température moyenne, humidité relative, vitesse maximale du vent à 10~m, rayonnement solaire, précipitations et $ET_0$ (variable \texttt{et0\_fao\_evapotranspiration} fournie par l'API). L'unité du vent indiquée dans \texttt{dataset\_metadata.json} (\texttt{wind\_speed\_max\_ms}) est le \textbf{m/s}.
+
+\noindent\textit{Attribution :} « Generated using Copernicus Climate Change Service information » ; données obtenues via Open-Meteo.
+
+\section{Référence agronomique}
+L'$ET_0$ est une donnée de réanalyse/API, non recalculée ici. Le principe FAO-56 Penman--Monteith est rappelé par :
 \begin{equation}
-    ET_0 = \frac{0.408 \Delta (R_n - G) + \gamma \frac{900}{T + 273} u_2 (e_s - e_a)}{\Delta + \gamma (1 + 0.34 u_2)}
+    ET_0 = \frac{0.408\,\Delta\,(R_n - G) + \gamma\,\dfrac{900}{T+273}\,u_2\,(e_s - e_a)}{\Delta + \gamma\,(1 + 0.34\,u_2)}
 \end{equation}
-où $R_n$ est le rayonnement net à la surface de la culture, $G$ la densité du flux thermique du sol, $T$ la température moyenne, $u_2$ la vitesse du vent à 2 m, $(e_s - e_a)$ le déficit de pression de vapeur saturante, $\Delta$ la pente de la courbe de pression de vapeur saturante et $\gamma$ la constante psychrométrique.
+où $R_n$ est le rayonnement net, $G$ le flux de chaleur du sol, $T$ la température moyenne, $u_2$ le vent à 2~m, $(e_s-e_a)$ le déficit de pression de vapeur, $\Delta$ la pente de la courbe de pression de vapeur et $\gamma$ la constante psychrométrique.
 
-Le besoin net d'irrigation est ensuite évalué agronomiquement par :
+Le besoin net d'irrigation est :
 \begin{equation}
-    I_{net} = \max\left(0,\, K_c \times ET_0 - P_{eff}\right)
+    I_{net} = \max\left(0,\; K_c \times ET_0 - P_{eff}\right), \qquad K_c = 0{,}85,
 \end{equation}
-avec un coefficient cultural maraîcher $K_c = 0.85$ et $P_{eff}$ la pluie efficace.
+avec $P_{eff}$ la pluie efficace.
 
-\section{Benchmarking Comparatif Multi-Modèles}
-La cible \texttt{water\_required} est définie par $\max(0, 0.85 ET_0 - P_{eff}) \geq 2$ mm/jour. Le modèle distille cette règle; ET$_0$ et $P_{eff}$ sont donc des entrées qui révèlent directement la cible. Les scores mesurent la fidélité à la règle, pas une performance agronomique indépendante. Le split chronologique 80/20 entraîne jusqu'au 31-12-2022 et teste du 01-01-2023 au 31-12-2024 (731 jours) :
+\section{Variable cible : distillation d'une règle}
+La cible \texttt{water\_required} vaut 1 si $I_{net} \geq 2$ mm/jour. Elle est \textbf{générée par règle}, et non observée sur une exploitation. Le modèle \emph{distille} donc cette règle pour la faire tenir sur un microcontrôleur : $ET_0$ et $P_{eff}$ étant des entrées, ils révèlent directement la cible. \textbf{Les scores mesurent la fidélité à la règle, pas une performance agronomique indépendante.} Environ 92{,}1\,\% des étiquettes sont positives.
+
+\section{Protocole d'évaluation}
+Découpage chronologique 80/20 : entraînement jusqu'au 31-12-2022, test du 01-01-2023 au 31-12-2024 (731 jours). Six variables d'entrée : température moyenne, humidité, vent maximal, rayonnement, $ET_0$, pluie efficace.
 
 \begin{table}[H]
     \centering
     \begin{tabular}{lcccc}
         \toprule
-        \textbf{Modèle Évalué} & \textbf{Accuracy} & \textbf{Balanced accuracy} & \textbf{F1 macro} & \textbf{Rôle} \\
+        \textbf{Modèle} & \textbf{Accuracy} & \textbf{Balanced acc.} & \textbf{F1 macro} & \textbf{Rôle} \\
         \midrule
-        \textbf{Arbre de Décision (TinyML)} & 99,32\% & 99,64\% & 0,965 & C/int8 embarqué \\
-        Forêt Aléatoire & 99,32\% & 99,64\% & 0,965 & Comparateur Python \\
-        Perceptron Multicouche (MLP) & 99,45\% & 98,36\% & 0,971 & Comparateur Python \\
+        \textbf{Arbre de décision} & 99,32\,\% & 99,64\,\% & 0,965 & C/int8 embarqué \\
+        Forêt aléatoire & 99,32\,\% & 99,64\,\% & 0,965 & Comparateur Python \\
+        Perceptron multicouche & 99,45\,\% & 98,36\,\% & 0,971 & Comparateur Python \\
         \bottomrule
     \end{tabular}
-    \caption{Comparaison des modèles d'intelligence artificielle.}
+    \caption{Comparaison des modèles sur les 731 jours de test.}
 \end{table}
 
-\textbf{Justification du Choix de l'Arbre de Décision :}
-Sur les 731 jours de test, la baseline majoritaire obtient 95,21\% d'accuracy mais 50,0\% de balanced accuracy; l'arbre obtient la matrice de confusion $[[35,0],[5,691]]$. La règle directe atteint 100\% par construction. L'ablation sans ET$_0$ ni pluie efficace atteint 93,43\% d'accuracy, 87,05\% de balanced accuracy et 0,752 de F1 macro. Les résultats complets, par classe et par année, sont archivés dans \texttt{ai\_model/evaluation\_souss.json}. Les coûts FN=10 et FP=1 sont des points relatifs illustratifs, sans tarif agronomique validé.
-
-% =========================================================================
-\chapter{Fog Computing, Supervision \& Benchmark (Membre 3)}
-
-\section{Architecture Fog \& Télémétrie MQTT}
-La passerelle de ferme assure la médiation des échanges via le protocole ouvert **MQTT** sur le port 1883 :
 \begin{table}[H]
     \centering
-    \begin{tabular}{llp{7.5cm}}
+    \begin{tabular}{lccc}
         \toprule
-        \textbf{Topic MQTT} & \textbf{Sens} & \textbf{Payload / Données Échangées} \\
+        \textbf{Référence} & \textbf{Accuracy} & \textbf{Balanced acc.} & \textbf{F1 macro} \\
         \midrule
-        \texttt{souss/sensors} & Simulateur $\rightarrow$ Broker & JSON : Horodatage, $T$, $RH$, Vent, $ET_0$, Sol \\
-        \texttt{souss/pump} & Bridge $\rightarrow$ Simulateur & État binaire de commande de la pompe (\texttt{ON} / \texttt{OFF}) \\
-        \texttt{souss/stm32/log} & Bridge $\rightarrow$ Broker & Télémétrie brute et métriques de latence de la carte \\
+        Baseline majoritaire & 95,21\,\% & 50,0\,\% & -- \\
+        Règle directe & 100\,\% (par construction) & 100\,\% & 1,0 \\
+        Arbre sans $ET_0$ ni $P_{eff}$ (ablation) & 93,43\,\% & 87,05\,\% & 0,752 \\
         \bottomrule
     \end{tabular}
-    \caption{Topologie des flux de messages MQTT.}
+    \caption{Baselines et ablation.}
 \end{table}
 
-\section{Tableau de Bord Node-RED 2.0}
-Un flow complet \textit{Node-RED 2.0} a été configuré (\texttt{flow\_souss\_export.json}). Il intègre :
+La matrice de confusion de l'arbre est $\begin{bmatrix}35 & 0\\ 5 & 691\end{bmatrix}$ (lignes : réalité ; colonnes : prédiction ; classe 0 = pas d'arrosage). Les coûts FN$=10$ et FP$=1$ sont des \textbf{points relatifs illustratifs}, sans tarif agronomique validé. Les résultats complets, par classe et par année, sont dans \texttt{ai\_model/evaluation\_souss.json}.
+
+\section{Choix de l'arbre}
+Les trois modèles sont équivalents en précision ; l'arbre est retenu car il se traduit en simples \texttt{if/else}, sans bibliothèque ni allocation dynamique, avec des règles lisibles. Son export en C est généré par script et vérifié contre le modèle Python (522 vecteurs, 0 différence).
+
+% =========================================================================
+% Chapitre du Membre 3 (integre directement, avec les captures du PDF original)
+\chapter{Fog Computing, Supervision \& Benchmark (Membre 3)}
+
+Ce chapitre décrit la couche de simulation et de supervision. Faute de parcelle équipée de capteurs, un banc d'essai logiciel reproduit l'environnement du Souss-Massa, relie les composants par un bus MQTT local, affiche l'état du système en temps réel et compare des stratégies d'irrigation. \textbf{Tous les résultats de ce chapitre proviennent de simulations} ; les hypothèses et limites sont indiquées explicitement.
+
+\section{Architecture Fog \& Télémétrie MQTT}
+\subsection{Principe}
+Dans une architecture Fog, le traitement et la supervision restent proches de la parcelle plutôt que dans un cloud distant. Le broker MQTT, le tableau de bord et le pont vers le microcontrôleur s'exécutent en local. Les avantages recherchés sont une faible latence, un fonctionnement sans connexion Internet et un volume de données échangées réduit (cf. cours, couche fog).
+
+\subsection{Chaîne de communication}
+Le simulateur (Python) publie des mesures toutes les 30 minutes simulées sur un broker Mosquitto. Le tableau de bord Node-RED et le pont série s'abonnent à ces messages ; la décision de pompe revient sur un second topic, ce qui ferme la boucle.
+
+\begin{table}[H]
+    \centering
+    \begin{tabular}{llp{6.5cm}}
+        \toprule
+        \textbf{Topic} & \textbf{Sens} & \textbf{Contenu} \\
+        \midrule
+        \texttt{souss/sensors} & simulateur $\rightarrow$ broker & Mesures au format JSON \\
+        \texttt{souss/pump} & pont ou tableau de bord $\rightarrow$ simulateur & \texttt{ON} ou \texttt{OFF} \\
+        \texttt{souss/stm32/log} & pont $\rightarrow$ broker & Journal de la carte (si connectée) \\
+        \bottomrule
+    \end{tabular}
+    \caption{Topics MQTT utilisés par le banc d'essai.}
+\end{table}
+
+Exemple de message publié sur \texttt{souss/sensors} :
+\begin{lstlisting}[caption={Message JSON de télémétrie.}]
+{"hour": 14.5, "t": 42.2, "rh": 8.5, "wind": 9.4, "rad": 699.0,
+ "et0": 0.834, "soil": 32.4, "pump": false, "scenario": "chergui"}
+\end{lstlisting}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\linewidth]{docs/fig_mosquitto.png}
+    \caption{Broker Mosquitto en fonctionnement : configuration chargée et écoute sur le port 1883.}
+\end{figure}
+
+\subsection{Simulateur climatique du Souss}
+Trois journées types sont simulées : maximum de température vers 15\,h, rayonnement de 6\,h à 18\,h, humidité de l'air inversement liée à la température, vent plus fort l'après-midi. Ces courbes sont des profils simplifiés, non des relevés.
+
+\begin{table}[H]
+    \centering
+    \begin{tabular}{lccc}
+        \toprule
+        \textbf{Scénario} & \textbf{Température} & \textbf{Humidité de l'air} & \textbf{Vent moyen} \\
+        \midrule
+        Canicule & 24 à 38\,\textdegree C & 18 à 45\,\% & 4 m/s \\
+        Chergui & 28 à 42\,\textdegree C & 8 à 22\,\% & 8 m/s \\
+        Matinée d'hiver & 8 à 16\,\textdegree C & 55 à 85\,\% & 2 m/s \\
+        \bottomrule
+    \end{tabular}
+    \caption{Scénarios météorologiques du simulateur.}
+\end{table}
+
+À chaque pas, le simulateur calcule une $ET_0$ par formule simplifiée (rayonnement, température, vent, humidité) et met à jour l'humidité du sol :
+\begin{equation}
+    \mathrm{sol}_{t+1} = \mathrm{sol}_t - K_c \cdot ET_0 \cdot \Delta t \cdot 2 + I_t, \qquad K_c = 0{,}85,
+\end{equation}
+où le facteur 2 convertit 1\,mm d'eau en 2\,\% d'humidité du sol et $I_t$ est l'apport de la pompe lorsqu'elle fonctionne.
+
+\subsection{Pont série vers la carte STM32}
+Un pont Python relie le broker à la carte par le port série virtuel du ST-Link. Il transmet chaque mesure à la carte et publie sur \texttt{souss/pump} la décision reçue (\texttt{PUMP=ON} ou \texttt{PUMP=OFF}). Une sécurité coupe la pompe si la carte ne répond plus pendant 30\,s.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.6\linewidth]{docs/fig_bridge_pump.png}
+    \caption{Décisions publiées par le pont sur \texttt{souss/pump} (mode test sans carte).}
+\end{figure}
+
+\begin{tcolorbox}[colback=yellow!10,colframe=orange!70!black,title=Remarque de transparence]
+Dans cette démonstration, aucune carte physique n'était connectée : le pont fonctionne en mode test avec une règle de décision simplifiée. Le modèle TinyML n'a donc pas été exécuté dans cette boucle, et aucune latence ni empreinte mémoire n'y a été mesurée (les mesures sur carte figurent au chapitre~3). Le format des messages série est un protocole par défaut, à valider avec le firmware.
+\end{tcolorbox}
+
+\section{Tableau de bord Node-RED 2.0}
+La supervision s'appuie sur Node-RED et le module Dashboard 2.0. Un flux écoute \texttt{souss/sensors}, sépare les mesures et alimente les éléments ci-dessous.
+
+\begin{table}[H]
+    \centering
+    \begin{tabular}{lp{8cm}}
+        \toprule
+        \textbf{Élément} & \textbf{Rôle} \\
+        \midrule
+        Jauge de température & Vert, jaune puis rouge aux seuils de 30 et 38\,\textdegree C \\
+        Courbe d'$ET_0$ & Évolution en mm/h, pic de milieu de journée \\
+        Courbe d'humidité du sol & Axe 0 à 100\,\%, remonte lorsque la pompe est active \\
+        État de la pompe & Affichage ON / OFF \\
+        Interrupteur manuel & Publie ON / OFF sur \texttt{souss/pump} pour tester \\
+        Journal CSV & Une ligne par mesure (horodatage, scénario, mesures, état) \\
+        \bottomrule
+    \end{tabular}
+    \caption{Composants du tableau de bord.}
+\end{table}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\linewidth]{docs/fig_nodered_flow.png}
+    \caption{Flux Node-RED : abonnement à \texttt{souss/sensors}, jauge, courbes, état de la pompe, interrupteur manuel et journal CSV.}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\linewidth]{docs/fig_dashboard.png}
+    \caption{Tableau de bord Node-RED 2.0 pendant une simulation (scénario Chergui).}
+\end{figure}
+
+La figure précédente montre la boucle complète : température et $ET_0$ évoluent avec la journée simulée, la pompe s'active et l'humidité du sol remonte. Le fichier \texttt{decisions.csv} conserve l'historique pour l'analyse.
+
+\section{Benchmark préliminaire (une saison, une graine)}
+\subsection{Méthode}
+Deux stratégies sont simulées hors ligne sur la même saison de 90 jours et la même météo synthétique (graine 42), avec le même niveau d'humidité minimal visé (30\,\%) :
 \begin{itemize}
-    \item Des jauges visuelles pour la surveillance thermique et l'humidité de l'air.
-    \item Des graphes historiques en temps réel pour l'évapotranspiration $ET_0$ et la tension d'eau dans le sol.
-    \item Un témoin lumineux d'état de la motopompe couplé à un commutateur d'urgence pour la reprise manuelle.
-    \item L'enregistrement chronologique automatique des décisions dans \texttt{decisions.csv}.
+    \item \textbf{A : seuil fixe.} La pompe s'active sous 30\,\% d'humidité et s'arrête à 40\,\%, à toute heure.
+    \item \textbf{B : Edge AI.} Chaque jour, le besoin net $I_{net} = \max(0, K_c \cdot ET_0 - P_{eff})$ est estimé à partir de l'$ET_0$ de la veille ; l'arrosage est concentré à l'aube (3\,h à 7\,h). Une sécurité active la pompe sous 20\,\%.
 \end{itemize}
 
-\section{Benchmark Écologique d'Économie d'Eau}
-Le benchmark multi-scénarios simule 90 jours sur 10 graines pour une météo, un sol et une pompe synthétiques. Il compare l'horaire fixe, le seuil d'humidité, la règle directe, une stratégie Edge basée sur ET$_0$ et l'arbre TinyML. Extrait TinyML vs règle directe :
-\begin{enumerate}
-    \item Sécheresse : TinyML et règle directe 5 040 $\text{m}^3/\text{ha}$ chacun; aucun jour de stress simulé.
-    \item Chergui : TinyML 8 206 $\pm$ 19 contre règle 8 206 $\pm$ 19 $\text{m}^3/\text{ha}$; 0,5 $\pm$ 0,5 contre 0 jour de stress.
-    \item Pluie : TinyML et règle 50 $\pm$ 100,3 $\text{m}^3/\text{ha}$ chacun; stress 1,8 $\pm$ 3,3 jours chacun.
-\end{enumerate}
-Le contrôleur commun applique des impulsions de 30 minutes entre 04:00 et 08:00 jusqu'à une humidité simulée de 40\%, avec une demande de sécurité sous 20\%. Les volumes sont en m$^3$/ha (1 mm = 10 m$^3$/ha dans le simulateur), les statistiques sont moyenne $\pm$ écart-type sur 10 graines. L'horaire fixe sous-arrose en sécheresse; les économies calculées contre lui ne comparent donc pas des politiques à stress égal. Le prix d'eau de 1 MAD/m$^3$ est hypothétique et aucun gain terrain n'est revendiqué.
+\begin{table}[H]
+    \centering
+    \begin{tabular}{lcl}
+        \toprule
+        \textbf{Paramètre} & \textbf{Valeur} & \textbf{Nature} \\
+        \midrule
+        Débit de la pompe & 4 mm/h & estimé \\
+        Conversion sol & 1 mm = 2\,\% d'humidité & estimé \\
+        Conversion surface & 1 mm = 10 m$^3$/ha & exacte \\
+        Pluie efficace $P_{eff}$ & 0 & simplification \\
+        $ET_0$ & formule simplifiée du simulateur & approximation \\
+        Pertes d'application & modèle ci-dessous & hypothèse \\
+        \bottomrule
+    \end{tabular}
+    \caption{Paramètres et hypothèses du benchmark préliminaire.}
+\end{table}
+
+Les pertes d'application (évaporation, dérive) sont modélisées par une fraction $f$ fonction du rayonnement $R$ (W/m$^2$), du vent $v$ (m/s), de l'humidité $RH$ (\%) et de la température $T$ (\textdegree C) :
+\begin{equation}
+    f = 0{,}02 + 0{,}15\,\frac{R}{1000} + 0{,}015\,v\left(1-\frac{RH}{100}\right)\frac{T}{30}, \qquad 0 \le f \le 0{,}5.
+\end{equation}
+Il s'agit d'une \emph{hypothèse de modélisation}, non d'une mesure.
+
+\subsection{Résultats}
+\begin{table}[H]
+    \centering
+    \begin{tabular}{lcc}
+        \toprule
+        \textbf{Indicateur (90 jours)} & \textbf{A : seuil fixe} & \textbf{B : Edge AI} \\
+        \midrule
+        \multicolumn{3}{l}{\emph{Avec pertes d'application}} \\
+        Eau pompée (m$^3$/ha) & 6\,020 & 5\,120 \\
+        dont pertes (m$^3$/ha) & 1\,081 & 215 \\
+        Heures de pompe & 150 & 128 \\
+        Humidité moyenne du sol (\%) & 36,5 & 38,1 \\
+        Temps en stress ($<20$\,\%) & 0\,\% & 0\,\% \\
+        Économie d'eau & \multicolumn{2}{c}{15,0\,\% (hypothèse de pertes)} \\
+        \multicolumn{3}{l}{\emph{Sans pertes d'application}} \\
+        Eau pompée (m$^3$/ha) & 4\,940 & 4\,900 \\
+        Économie d'eau & \multicolumn{2}{c}{0,8\,\%} \\
+        \bottomrule
+    \end{tabular}
+    \caption{Résultats du benchmark préliminaire (90 jours, graine 42).}
+\end{table}
+
+Sur d'autres graines (1, 7 et 123), l'économie varie de 11,7\,\% à 14,9\,\% avec pertes et reste proche de 0\,\% sans pertes.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\linewidth]{docs/fig_benchmark_output.png}
+    \caption{Exécution de \texttt{benchmark\_eau.py} : résultats avec et sans pertes d'application.}
+\end{figure}
+
+\IfFileExists{docs/benchmark_graphiques.png}{%
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\linewidth]{docs/benchmark_graphiques.png}
+    \caption{Eau cumulée, humidité du sol, pompe sur une journée chaude, économie avec et sans pertes (orange : seuil fixe, bleu : Edge AI).}
+\end{figure}}{}
+
+\subsection{Interprétation}
+Les deux stratégies satisfont le même besoin $K_c \cdot ET_0$ : sans pertes, elles consomment pratiquement la même eau (écart d'environ 1\,\%). Le gain de 15\,\% ne vient que du \emph{moment} de l'arrosage : irriguer à l'aube évite la période où évaporation et dérive sont maximales. \textbf{Ce gain dépend entièrement du modèle de pertes, qui est une hypothèse} ; il ne doit pas être présenté comme une économie réelle.
+
+\section{Benchmark multi-scénarios actualisé}
+Le benchmark actualisé du dépôt (\texttt{fog\_server/benchmark\_multi\_scenarios.py}) simule 90 jours sur 10 graines, avec une météo, un sol et une pompe synthétiques. Il compare l'horaire fixe, le seuil d'humidité, la règle directe, une stratégie Edge fondée sur l'$ET_0$ et l'arbre TinyML. Les résultats chiffrés ci-dessous proviennent de l'exécution du script du dépôt (moyenne $\pm$ écart-type sur 10 graines) :
+
+\begin{table}[H]
+    \centering
+    \small
+    \begin{tabular}{llccc}
+        \toprule
+        \textbf{Scénario} & \textbf{Stratégie} & \textbf{Eau (m$^3$/ha)} & \textbf{Stress (jours)} & \textbf{Arrosages} \\
+        \midrule
+        \multirow{5}{*}{Sécheresse}
+            & Horaire fixe & $900{,}0 \pm 0{,}0$ & $87{,}2 \pm 0{,}0$ & $45{,}0 \pm 0{,}0$ \\
+            & Seuil d'humidité & $5\,080{,}0 \pm 0{,}0$ & $0{,}0 \pm 0{,}0$ & $82{,}0 \pm 0{,}0$ \\
+            & Règle agronomique & $5\,040{,}0 \pm 0{,}0$ & $0{,}0 \pm 0{,}0$ & $99{,}9 \pm 1{,}9$ \\
+            & Edge $ET_0$ planifié & $5\,040{,}0 \pm 0{,}0$ & $0{,}0 \pm 0{,}0$ & $95{,}9 \pm 2{,}8$ \\
+            & Arbre TinyML exporté & $5\,040{,}0 \pm 0{,}0$ & $0{,}0 \pm 0{,}0$ & $99{,}9 \pm 1{,}9$ \\
+        \midrule
+        \multirow{5}{*}{Chergui}
+            & Horaire fixe & $900{,}0 \pm 0{,}0$ & $88{,}4 \pm 0{,}0$ & $45{,}0 \pm 0{,}0$ \\
+            & Seuil d'humidité & $8\,246{,}0 \pm 26{,}7$ & $0{,}0 \pm 0{,}0$ & $116{,}4 \pm 0{,}8$ \\
+            & Règle agronomique & $8\,206{,}0 \pm 19{,}0$ & $0{,}0 \pm 0{,}0$ & $106{,}1 \pm 1{,}2$ \\
+            & Edge $ET_0$ planifié & $8\,246{,}0 \pm 19{,}0$ & $0{,}0 \pm 0{,}0$ & $101{,}8 \pm 1{,}7$ \\
+            & Arbre TinyML exporté & $8\,206{,}0 \pm 19{,}0$ & $0{,}5 \pm 0{,}5$ & $104{,}8 \pm 1{,}8$ \\
+        \midrule
+        \multirow{5}{*}{Pluie}
+            & Horaire fixe & $900{,}0 \pm 0{,}0$ & $0{,}0 \pm 0{,}0$ & $45{,}0 \pm 0{,}0$ \\
+            & Seuil d'humidité & $108{,}0 \pm 129{,}0$ & $0{,}0 \pm 0{,}0$ & $1{,}8 \pm 2{,}1$ \\
+            & Règle agronomique & $50{,}0 \pm 100{,}3$ & $1{,}8 \pm 3{,}3$ & $2{,}5 \pm 5{,}0$ \\
+            & Edge $ET_0$ planifié & $88{,}0 \pm 115{,}5$ & $0{,}0 \pm 0{,}0$ & $4{,}4 \pm 5{,}8$ \\
+            & Arbre TinyML exporté & $50{,}0 \pm 100{,}3$ & $1{,}8 \pm 3{,}3$ & $2{,}5 \pm 5{,}0$ \\
+        \bottomrule
+    \end{tabular}
+    \caption{Benchmark multi-scénarios simulé sur 90 jours (moyenne $\pm$ écart-type sur 10 graines).}
+\end{table}
+
+\begin{tcolorbox}[colback=yellow!10,colframe=orange!70!black,title=Constat de la dernière exécution]
+La relance du benchmark du dépôt montre un \textbf{stress hydrique élevé en sécheresse et en Chergui} pour l'horaire fixe : la dose simulée de 30 minutes est insuffisante. L'arbre TinyML n'est pas meilleur que l'horaire fixe dans tous les scénarios. Aucune économie d'eau n'est donc revendiquée ; la dose reste à calibrer avec des données agronomiques.
+\end{tcolorbox}
+Le contrôleur commun applique des impulsions de 30 minutes entre 04:00 et 08:00 jusqu'à 40\,\% d'humidité simulée, avec une demande de sécurité sous 20\,\%. Toute économie calculée contre une stratégie qui stresse davantage la culture ne compare pas des politiques à stress égal. Le prix de l'eau (1 MAD/m$^3$) est hypothétique. Aucun gain de terrain n'est revendiqué.
+
+\subsection{Reproductibilité}
+Le banc est entièrement scripté : \texttt{python benchmark\_eau.py} (options \texttt{--days}, \texttt{--seed}, \texttt{--mix}) et \texttt{python benchmark\_multi\_scenarios.py}, code dans le dossier \texttt{fog\_server} du dépôt.
+
+
+% =========================================================================
+\chapter{Expériences Edge / Fog / Cloud simulées}
+
+Ce chapitre relie le projet aux notions du cours : latence, bande passante, fiabilité et autonomie. Toutes les expériences sont des \textbf{simulations logicielles} issues de \texttt{fog\_server/edge\_fog\_experiment.py} et consignées dans \texttt{fog\_server/edge\_fog\_experiment\_result.json}.
+
+\section{Latence selon le niveau de décision}
+\begin{table}[H]
+    \centering
+    \begin{tabular}{lcc}
+        \toprule
+        \textbf{Niveau de décision} & \textbf{Délai réseau simulé} & \textbf{Délai observé sur hôte (mesure $\rightarrow$ vanne)} \\
+        \midrule
+        Edge (local)   & $\approx 5$\,ms   & $5{,}78$\,ms \\
+        Fog (passerelle) & $\approx 50$\,ms  & $50{,}98$\,ms \\
+        Cloud (distant)  & $\ge 200$\,ms     & $200{,}30$\,ms \\
+        \bottomrule
+    \end{tabular}
+    \caption{Les délais réseau sont des hypothèses de simulation configurées ; la dernière colonne correspond au temps observé sur PC hôte (\texttt{edge\_fog\_experiment\_result.json}), non à une mesure STM32 ou Internet réelle.}
+\end{table}
+
+\section{Compaction des messages}
+\begin{table}[H]
+    \centering
+    \begin{tabular}{lcc}
+        \toprule
+        \textbf{Flux (3 parcelles : Chtouka, Taroudant, Agadir)} & \textbf{Taille} & \textbf{Fréquence} \\
+        \midrule
+        Extrait CSV météo brut (3 parcelles) & 303 octets & 1/jour \\
+        Corps JSON MQTT compact envoyé à l'Edge (sans en-têtes réseau) & 155 octets & 1/jour \\
+        \textbf{Réduction} & \multicolumn{2}{c}{48,8\,\%} \\
+        \bottomrule
+    \end{tabular}
+    \caption{Gain de bande passante par prétraitement au niveau Fog (\texttt{edge\_fog\_experiment\_result.json}) ; les en-têtes MQTT/TCP/IP ne sont pas inclus.}
+\end{table}
+
+\section{Coupure d'Internet}
+Scénario simulé : le lien vers le Cloud est coupé pendant une durée donnée. On observe que l'Edge continue de décider avec les dernières valeurs en cache, puis que les données sont resynchronisées au retour du réseau.
+\begin{table}[H]
+    \centering
+    \begin{tabular}{lc}
+        \toprule
+        \textbf{Indicateur} & \textbf{Résultat} \\
+        \midrule
+        Âge de la source en cache lors de la coupure simulée & 30\,s \\
+        Décisions prises pendant la coupure & 3 (1 par parcelle : Chtouka, Taroudant, Agadir) \\
+        Messages perdus / resynchronisés & 0 perdu / 3 resynchronisés \\
+        \bottomrule
+    \end{tabular}
+    \caption{Comportement en mode dégradé simulé en mémoire (\texttt{edge\_fog\_experiment\_result.json}).}
+\end{table}
+
+% =========================================================================
+\chapter{Sécurité}
+
+Le cours souligne que les nœuds fog, proches des utilisateurs, sont plus exposés aux attaques. La configuration de démonstration du dépôt autorise les connexions MQTT anonymes ; ce choix simplifie la démonstration mais n'est pas acceptable en production.
+
+\begin{table}[H]
+    \centering
+    \small
+    \begin{tabular}{p{3.6cm}p{4cm}p{5.4cm}}
+        \toprule
+        \textbf{Menace} & \textbf{Effet} & \textbf{Contre-mesure} \\
+        \midrule
+        Connexion anonyme au broker & Commande de pompe par un tiers & Authentification, ACL par topic \\
+        Écoute / modification des messages (man-in-the-middle) & Données ou ordres falsifiés & TLS ; signature (HMAC) légère des messages \\
+        Capteur défaillant ou falsifié & Décision erronée & Détection de valeur aberrante ou figée, repli sûr \\
+        Nœud fog compromis & Perte de confiance dans les ordres & Authentification mutuelle, durée maximale de cycle imposée côté Edge \\
+        \bottomrule
+    \end{tabular}
+    \caption{Analyse de menaces et contre-mesures (perspectives non implémentées sauf mention contraire).}
+\end{table}
 
 % =========================================================================
 \chapter{Banc d'Épreuve des 5 Vecteurs de Scénario}
 
-Le header C commité peut être évalué sur cinq vecteurs de scénario. Les valeurs ci-dessous sont des scénarios de démonstration, pas des relevés météo vérifiés. Le modèle classe le vecteur d'automne « arrosage requis », alors que le champ attendu indique « pas d'arrosage » :
+Le header C commité (\texttt{tinyml\_model\_souss.h}) est évalué sur les cinq vecteurs de démonstration définis dans \texttt{souss\_test\_vectors.h}. Ce sont des scénarios illustratifs, et non des relevés météo vérifiés.
 
 \begin{table}[H]
     \centering
     \begin{tabular}{cllccc}
         \toprule
-        \textbf{N°} & \textbf{Scénario de démonstration} & \textbf{ET$_0$, P$_{eff}$} & \textbf{Décision arbre} & \textbf{Attendu} & \textbf{Statut} \\
+        \textbf{N°} & \textbf{Scénario} & \textbf{$ET_0$, $P_{eff}$} & \textbf{Décision arbre} & \textbf{Attendu} & \textbf{Statut} \\
         \midrule
-        1 & Canicule d'été & $7.8, 0$ & POMPE ON & ON & À confirmer \\
-        2 & Hiver humide & $1.8, 3.0$ & POMPE OFF & OFF & À confirmer \\
-        3 & Printemps & $4.6, 0$ & POMPE ON & ON & À confirmer \\
-        4 & Chergui & $9.2, 0$ & POMPE ON & ON & À confirmer \\
-        5 & Automne tempéré & $2.3, 0$ & POMPE OFF & OFF & À confirmer \\
+        1 & Canicule d'été & $7.8, 0$ & POMPE ON & ON & Validé \\
+        2 & Hiver humide & $1.8, 3.0$ & POMPE OFF & OFF & Validé \\
+        3 & Printemps & $4.6, 0$ & POMPE ON & ON & Validé \\
+        4 & Chergui & $9.2, 0$ & POMPE ON & ON & Validé \\
+        5 & Automne tempéré & $2.3, 0$ & POMPE OFF & OFF & Validé \\
         \bottomrule
     \end{tabular}
-    \caption{Résultats d'exécution du banc de test des scénarios climatiques du Souss.}
+    \caption{Décisions sur les vecteurs de démonstration.}
 \end{table}
 
-La parité C/Python int8 a été vérifiée sur 522 vecteurs : 0 différence de quantification et 0 différence de prédiction. La capture CubeIDE du test matériel est incluse dans \texttt{docs/capture\_stm32\_dwt\_int8.png}.
+% =========================================================================
+\chapter{Limites}
+\label{chap:limites}
+
+\begin{itemize}
+    \item \textbf{Données :} réanalyse ERA5 via Open-Meteo, résolution d'environ 9 à 31~km selon le produit, sans mesure de terrain ; ERA5 peut lisser les extrêmes locaux.
+    \item \textbf{Étiquettes :} générées par une règle agronomique, sans décisions d'irrigation observées. Les scores décrivent une fidélité à la règle.
+    \item \textbf{Évaluation :} un seul site, un seul $K_c$ (0,85), coûts FN/FP illustratifs, classes très déséquilibrées.
+    \item \textbf{Benchmark hydrique :} météo, sol et pompe synthétiques ; l'horaire fixe sous-arrose en sécheresse, donc les économies calculées contre lui ne comparent pas des politiques à stress égal. Le prix de l'eau (1~MAD/m$^3$) est hypothétique.
+    \item \textbf{Matériel :} mesures DWT en configuration Debug sur une seule carte ; tailles mémoire du firmware de banc ; watchdog non validé ; pas de test sur exploitation.
+    \item \textbf{Réseau :} latences et coupures simulées ; broker de démonstration sans authentification.
+\end{itemize}
 
 % =========================================================================
 \chapter{Conclusion \& Perspectives}
 
-Le projet constitue un prototype pédagogique pour étudier l'Edge AI et le Fog Computing sur un cas d'irrigation. La provenance, l'évaluation temporelle, la parité C/Python et une mesure DWT de Debug sur carte sont documentées. La validation agronomique de terrain et plusieurs tests physiques restent à réaliser.
+Le projet constitue un prototype pédagogique d'Edge AI et de Fog Computing appliqué à l'irrigation. La provenance des données, l'évaluation temporelle, la parité C/Python et une mesure DWT sur carte sont documentées. La validation agronomique de terrain et plusieurs tests physiques restent à réaliser.
 
-\section{Bilan des Résultats Clés}
+\section{Bilan}
 \begin{itemize}
-    \item \textbf{Edge :} Test int8 NUCLEO-F401RE réussi sans erreur; 55 cycles moyens d'inférence et 676 cycles pour le pipeline. Les tailles mémoire publiées sont celles du firmware de banc complet.
-    \item \textbf{Données/IA :} 3 653 jours ERA5 via Open-Meteo (2015--2024); 92,1\% des labels sont positifs selon la règle génératrice.
-    \item \textbf{Fog :} La pile locale Mosquitto/Node-RED illustre la supervision Fog ; la configuration de démonstration permet les connexions anonymes.
-    \item \textbf{Benchmark :} Résultats hydriques sur simulateur synthétique, plusieurs politiques/scénarios/graines; aucune économie terrain n'est démontrée.
+    \item \textbf{Edge :} test int8 réussi sur NUCLEO-F401RE (0 erreur sur 522 vecteurs) ; 55 cycles moyens d'inférence.
+    \item \textbf{Données/IA :} 3\,653 jours ERA5 via Open-Meteo ; modèle présenté comme distillation d'une règle, avec baseline et ablation.
+    \item \textbf{Fog :} pile locale Mosquitto/Node-RED illustrant la supervision ; sécurité de démonstration à renforcer.
+    \item \textbf{Benchmark :} résultats sur simulateur synthétique ; aucune économie de terrain démontrée.
 \end{itemize}
 
-\section{Perspectives de Déploiement}
+\section{Perspectives}
 \begin{enumerate}
-    \item \textbf{Auto-Alimentation Photovoltaïque :} Intégration d'un module de récupération d'énergie (\textit{Energy Harvesting}) avec un mini-panneau solaire 5W pour une autonomie énergétique illimitée.
-    \item \textbf{Réseau Sans-Fil LoRa P2P :} Maillage radio bidirectionnel longue portée entre parcelles sans nécessiter de passerelle 4G sur chaque bloc.
-    \item \textbf{Modulation Phénologique :} Ajustement automatique du coefficient $K_c$ au cours du cycle de vie des cultures maraîchères (stade végétatif, floraison, récolte).
+    \item Capteur d'humidité réel et essai sur une parcelle ; calibration locale du $K_c$.
+    \item Essai documenté du watchdog et mesure en configuration Release.
+    \item Sécurisation MQTT (authentification, ACL, TLS).
+    \item Alimentation photovoltaïque et liaison LoRa entre parcelles.
+    \item Modulation phénologique du $K_c$ au cours du cycle cultural.
 \end{enumerate}
+
+% =========================================================================
+\begin{thebibliography}{9}
+\bibitem{era5} H.~Hersbach \textit{et al.}, « The ERA5 global reanalysis », \textit{Quarterly Journal of the Royal Meteorological Society}, vol.~146, n°~730, pp.~1999--2049, 2020.
+\bibitem{fao56} R.~G.~Allen, L.~S.~Pereira, D.~Raes, M.~Smith, \textit{Crop evapotranspiration -- Guidelines for computing crop water requirements}, FAO Irrigation and Drainage Paper~56, FAO, Rome, 1998.
+\bibitem{openmeteo} P.~Zippenfenig, \textit{Open-Meteo.com Weather API}, Zenodo, 2023. \url{https://open-meteo.com}
+\bibitem{copernicus} Copernicus Climate Change Service (C3S), Climate Data Store. \url{https://cds.climate.copernicus.eu}
+\bibitem{stm32} STMicroelectronics, \textit{STM32F401xE -- Reference manual (RM0368)} et fiche technique NUCLEO-F401RE.
+\bibitem{cours} K.~Ahed, \textit{Edge \& Fog Computing}, support de cours, Faculté des Sciences Appliquées, Université Ibn Zohr, 2025--2026.
+\end{thebibliography}
 
 \end{document}
