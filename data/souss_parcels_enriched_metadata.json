@@ -1,0 +1,53 @@
+{
+  "generated_at_utc": "2026-12-14T18:42:47.437334+00:00",
+  "parcels": [
+    "Chtouka",
+    "Taroudant",
+    "Agadir"
+  ],
+  "period": {
+    "start": "2015-01-01",
+    "end": "2024-12-31"
+  },
+  "climate_and_soil_moisture_source": {
+    "provider": "Open-Meteo Historical Weather API",
+    "model": "era5_land",
+    "spatial_resolution": "~9 km (0.1 deg)",
+    "soil_moisture_layers": [
+      "soil_moisture_0_to_7cm",
+      "soil_moisture_7_to_28cm",
+      "soil_moisture_28_to_100cm"
+    ]
+  },
+  "soil_properties_sources": {
+    "physical_and_1500kpa": "ISRIC SoilGrids v2.0 REST API (250 m resolution)",
+    "hydraulic_33kpa_and_check": "OpenLandMap 250 m COG (s3.openlandmap.org/arco) + Saxton & Rawls (2006) check",
+    "static_warning": "Les propriétés physiques et hydriques du sol sont statiques par parcelle (3 points géographiques) et associées aux séries quotidiennes. Elles ne constituent pas des mesures quotidiennes indépendantes."
+  },
+  "coordinate_note": "Les latitudes/longitudes enregistrées sont les points de référence actuellement fournis pour chaque zone agricole. Elles ne proviennent pas d'un relevé GPS ni des limites cadastrales des parcelles; les confirmer avec les coordonnées exactes du terrain avant toute interprétation locale.",
+  "coordinate_reference": {
+    "Chtouka": {
+      "latitude": 30.185,
+      "longitude": -9.395,
+      "status": "representative_point_to_be_confirmed_on_field"
+    },
+    "Taroudant": {
+      "latitude": 30.435,
+      "longitude": -8.975,
+      "status": "representative_point_to_be_confirmed_on_field"
+    },
+    "Agadir": {
+      "latitude": 30.345,
+      "longitude": -9.455,
+      "status": "representative_point_to_be_confirmed_on_field"
+    }
+  },
+  "simulation_area_assumption": {
+    "area_ha_per_parcel": 1.0,
+    "note": "La superficie cadastrale des parcelles n'étant pas fournie, 1 ha par parcelle est une hypothèse de simulation et non une mesure réelle."
+  },
+  "n_rows": 10956,
+  "previous_recorded_csv_sha256": "9055ea4e1bab672129cac2bf60b1cafdde313be016d2364ab82e2bed49fdd016",
+  "csv_sha256": "a8717d571df73555d74a11b40c819c09e86647d320d73aecf23ac978cb17f369",
+  "integrity_note": "Le hash précédemment enregistré ne correspondait pas au CSV présent. Le hash courant a été recalculé pour permettre la validation d'intégrité à partir de cette version; cela ne confirme pas l'historique de provenance du contenu."
+}

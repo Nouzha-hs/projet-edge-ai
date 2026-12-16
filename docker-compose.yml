@@ -1,0 +1,51 @@
+services:
+  mosquitto:
+    image: eclipse-mosquitto:2
+    container_name: souss-mosquitto
+    ports:
+      - "1883:1883"
+    volumes:
+      - ./fog_server/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
+    restart: unless-stopped
+
+  cloud-service:
+    build:
+      context: .
+      dockerfile: deploy/Dockerfile
+    container_name: souss-cloud
+    command: ["python", "cloud_server/cloud_service.py", "--host", "0.0.0.0", "--port", "8090", "--db", "/app/cloud_server/cloud_history.sqlite3"]
+    ports:
+      - "8090:8090"
+    restart: unless-stopped
+
+  fog-coordinator:
+    build:
+      context: .
+      dockerfile: deploy/Dockerfile
+    container_name: souss-fog-coordinator
+    depends_on:
+      - mosquitto
+    command: ["python", "fog_server/fog_coordinator.py", "--host", "mosquitto", "--port", "1883", "--policy", "priority_weighted", "--budget-mm", "12.0", "--cloud-url", "http://cloud-service:8090"]
+    restart: unless-stopped
+
+  edge-chtouka:
+    build:
+      context: .
+      dockerfile: deploy/Dockerfile
+    container_name: souss-edge-chtouka
+    depends_on:
+      - mosquitto
+    command: ["python", "fog_server/edge_parcel_node.py", "--parcel", "Chtouka", "--host", "mosquitto", "--port", "1883", "--interval", "2.0"]
+    restart: unless-stopped
+
+  edge-agadir:
+    build:
+      context: .
+      dockerfile: deploy/Dockerfile
+    container_name: souss-edge-agadir
+    depends_on:
+      - mosquitto
+    command: ["python", "fog_server/edge_parcel_node.py", "--parcel", "Agadir", "--host", "mosquitto", "--port", "1883", "--interval", "2.0"]
+    restart: unless-stopped
+  # Taroudant est piloté par le nœud Edge physique STM32 NUCLEO-F401RE via bridge_serial_mqtt.py
+  # (ou en émulation par: python fog_server/edge_parcel_node.py --parcel Taroudant)

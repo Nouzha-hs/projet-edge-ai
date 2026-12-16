@@ -1,0 +1,728 @@
+{
+  "dataset": {
+    "path": "data\\souss_parcels_enriched_era5land.csv",
+    "sha256": "a8717d571df73555d74a11b40c819c09e86647d320d73aecf23ac978cb17f369",
+    "source_metadata": "data\\souss_parcels_enriched_metadata.json",
+    "n_rows": 10956,
+    "train_rows_2015_2022": 8766,
+    "test_rows_2023_2024": 2190,
+    "classification_target": "target_irrigation_soil_aware_next",
+    "classification_target_definition": "À J+1 : humidité de la zone racinaire sous le seuil critique, ou ETc - pluie efficace >= 2 mm et humidité sous capacité au champ.",
+    "test_class_distribution_soil_aware": {
+      "0_no_irrigation": 0,
+      "1_irrigation": 2190
+    },
+    "methodological_note": "Séparation strictement chronologique (2015-2022 train, 2023-2024 test). Les paramètres SoilGrids/OpenLandMap sont des propriétés statiques par parcelle (3 localisations géographiques) associées aux séries journalières, et non des mesures indépendantes quotidiennes. La cible principale est le déficit hydrique ERA5-Land J+1; la cible binaire dérivée des seuils est rapportée à part et n'est pas assimilée à une observation d'irrigation.",
+    "coordinate_and_spatial_limitations": "Les latitudes/longitudes enregistrées sont les points de référence actuellement fournis pour chaque zone agricole. Elles ne proviennent pas d'un relevé GPS ni des limites cadastrales des parcelles; les confirmer avec les coordonnées exactes du terrain avant toute interprétation locale."
+  },
+  "legacy_preserved_baseline": {
+    "decision_tree_accuracy": 0.9931600547195623,
+    "decision_tree_balanced_accuracy": 0.9964080459770115,
+    "decision_tree_macro_f1": 0.9648642153328526,
+    "ablation_no_et0_peff_macro_f1": 0.7515577206298856,
+    "stm32_dwt_inference_cycles_mean": 55,
+    "stm32_dwt_inference_cycles_max": 65,
+    "stm32_int8_model_nodes": 15,
+    "stm32_int8_estimated_bytes": 75
+  },
+  "regression_next_day_water_deficit_mm": {
+    "baseline_persistence": {
+      "persistence_t": {
+        "mae": 0.3692,
+        "rmse": 1.20196,
+        "r2": 0.98424
+      }
+    },
+    "M1_initial_meteo": {
+      "decision_tree_d5": {
+        "mae": 12.31556,
+        "rmse": 15.17836,
+        "r2": -1.51349,
+        "host_inference_us_per_sample": 0.169
+      },
+      "random_forest": {
+        "mae": 11.67863,
+        "rmse": 14.41562,
+        "r2": -1.26722,
+        "host_inference_us_per_sample": 9.135
+      },
+      "hist_gbr": {
+        "mae": 11.77307,
+        "rmse": 14.64272,
+        "r2": -1.33922,
+        "host_inference_us_per_sample": 4.602
+      },
+      "mlp": {
+        "mae": 11.86714,
+        "rmse": 14.59896,
+        "r2": -1.32526,
+        "host_inference_us_per_sample": 1.458
+      },
+      "persistence_plus_residual_tree": {
+        "mae": 0.50613,
+        "rmse": 1.05447,
+        "r2": 0.98787,
+        "host_inference_us_per_sample": 0.542
+      }
+    },
+    "M1_meteo_sans_et0_peff": {
+      "decision_tree_d5": {
+        "mae": 12.38536,
+        "rmse": 15.30347,
+        "r2": -1.55509,
+        "host_inference_us_per_sample": 0.238
+      },
+      "random_forest": {
+        "mae": 11.88191,
+        "rmse": 14.66449,
+        "r2": -1.34618,
+        "host_inference_us_per_sample": 7.454
+      },
+      "hist_gbr": {
+        "mae": 11.89983,
+        "rmse": 14.94001,
+        "r2": -1.43517,
+        "host_inference_us_per_sample": 6.596
+      },
+      "mlp": {
+        "mae": 11.69046,
+        "rmse": 14.36806,
+        "r2": -1.25229,
+        "host_inference_us_per_sample": 0.713
+      },
+      "persistence_plus_residual_tree": {
+        "mae": 0.54762,
+        "rmse": 1.12917,
+        "r2": 0.98609,
+        "host_inference_us_per_sample": 0.367
+      }
+    },
+    "M2_enrichi_physique_sol": {
+      "decision_tree_d5": {
+        "mae": 11.4075,
+        "rmse": 13.6257,
+        "r2": -1.02556,
+        "host_inference_us_per_sample": 0.3
+      },
+      "random_forest": {
+        "mae": 10.995,
+        "rmse": 13.0755,
+        "r2": -0.86528,
+        "host_inference_us_per_sample": 6.143
+      },
+      "hist_gbr": {
+        "mae": 11.03575,
+        "rmse": 13.34464,
+        "r2": -0.94286,
+        "host_inference_us_per_sample": 3.572
+      },
+      "mlp": {
+        "mae": 10.85591,
+        "rmse": 12.63262,
+        "r2": -0.74106,
+        "host_inference_us_per_sample": 1.185
+      },
+      "persistence_plus_residual_tree": {
+        "mae": 0.49784,
+        "rmse": 1.05985,
+        "r2": 0.98775,
+        "host_inference_us_per_sample": 0.247
+      }
+    },
+    "M3a_enrichi_hydrique_statique": {
+      "decision_tree_d5": {
+        "mae": 11.4075,
+        "rmse": 13.6257,
+        "r2": -1.02556,
+        "host_inference_us_per_sample": 0.906
+      },
+      "random_forest": {
+        "mae": 10.995,
+        "rmse": 13.0755,
+        "r2": -0.86528,
+        "host_inference_us_per_sample": 9.656
+      },
+      "hist_gbr": {
+        "mae": 11.03575,
+        "rmse": 13.34464,
+        "r2": -0.94286,
+        "host_inference_us_per_sample": 5.727
+      },
+      "mlp": {
+        "mae": 11.03079,
+        "rmse": 13.00185,
+        "r2": -0.84432,
+        "host_inference_us_per_sample": 2.268
+      },
+      "persistence_plus_residual_tree": {
+        "mae": 0.49917,
+        "rmse": 1.0607,
+        "r2": 0.98773,
+        "host_inference_us_per_sample": 0.551
+      }
+    },
+    "M3b_enrichi_hydrique_era5land": {
+      "decision_tree_d5": {
+        "mae": 1.91641,
+        "rmse": 2.58411,
+        "r2": 0.92715,
+        "host_inference_us_per_sample": 0.322
+      },
+      "random_forest": {
+        "mae": 0.53988,
+        "rmse": 1.2047,
+        "r2": 0.98417,
+        "host_inference_us_per_sample": 5.004
+      },
+      "hist_gbr": {
+        "mae": 0.4639,
+        "rmse": 0.93688,
+        "r2": 0.99042,
+        "host_inference_us_per_sample": 6.184
+      },
+      "mlp": {
+        "mae": 0.4001,
+        "rmse": 0.80915,
+        "r2": 0.99286,
+        "host_inference_us_per_sample": 0.891
+      },
+      "persistence_plus_residual_tree": {
+        "mae": 0.36723,
+        "rmse": 0.96583,
+        "r2": 0.98982,
+        "host_inference_us_per_sample": 0.362
+      }
+    }
+  },
+  "regression_next_day_soil_moisture_m3m3": {
+    "persistence_t": {
+      "mae": 0.00053,
+      "rmse": 0.00182,
+      "r2": 0.9957
+    },
+    "M3b_random_forest": {
+      "mae": 0.0007,
+      "rmse": 0.00176,
+      "r2": 0.99596
+    }
+  },
+  "residual_tree_tuning": {
+    "max_depth": 12,
+    "min_samples_leaf": 10,
+    "validation_mae": 0.43746,
+    "validation_rmse": 1.41954,
+    "validation_r2": 0.98622,
+    "validation_window": "2022"
+  },
+  "classification_next_day_soil_aware_irrigation": {
+    "status": "not_evaluable_single_class_test",
+    "target": "target_irrigation_soil_aware_next",
+    "train_class_counts": {
+      "0": 90,
+      "1": 8676
+    },
+    "test_class_counts": {
+      "1": 2190
+    },
+    "reason": "La cible dérivée de seuils hydriques ne contient qu'une classe dans le test chronologique. Les scores de classification seraient non informatifs."
+  },
+  "legacy_rule_distillation_comparison": {
+    "M1_initial_meteo": {
+      "accuracy": 0.99452,
+      "balanced_accuracy": 0.99377,
+      "precision": 0.99951,
+      "recall": 0.99463,
+      "f1_score": 0.99706,
+      "macro_f1": 0.97798
+    },
+    "M1_meteo_sans_et0_peff": {
+      "accuracy": 0.9242,
+      "balanced_accuracy": 0.91326,
+      "precision": 0.99267,
+      "recall": 0.92582,
+      "f1_score": 0.95808,
+      "macro_f1": 0.78142
+    },
+    "M2_enrichi_physique_sol": {
+      "accuracy": 0.99452,
+      "balanced_accuracy": 0.99377,
+      "precision": 0.99951,
+      "recall": 0.99463,
+      "f1_score": 0.99706,
+      "macro_f1": 0.97798
+    },
+    "M3b_enrichi_hydrique_era5land": {
+      "accuracy": 0.9968,
+      "balanced_accuracy": 0.99829,
+      "precision": 1.0,
+      "recall": 0.99658,
+      "f1_score": 0.99829,
+      "macro_f1": 0.98703
+    }
+  },
+  "feature_importance_test_set": {
+    "regression_deficit_M2_enrichi_physique_sol": [
+      {
+        "feature": "temp_mean_c",
+        "permutation_importance_mean": 1.05977,
+        "permutation_importance_std": 0.03417,
+        "tree_gini_importance": 0.42981,
+        "is_static_soil_feature": false
+      },
+      {
+        "feature": "solar_radiation_mj",
+        "permutation_importance_mean": 0.60447,
+        "permutation_importance_std": 0.02544,
+        "tree_gini_importance": 0.08504,
+        "is_static_soil_feature": false
+      },
+      {
+        "feature": "et0_fao_mm",
+        "permutation_importance_mean": 0.36161,
+        "permutation_importance_std": 0.01123,
+        "tree_gini_importance": 0.06326,
+        "is_static_soil_feature": false
+      },
+      {
+        "feature": "humidity_mean_pct",
+        "permutation_importance_mean": 0.20994,
+        "permutation_importance_std": 0.03567,
+        "tree_gini_importance": 0.1066,
+        "is_static_soil_feature": false
+      },
+      {
+        "feature": "bulk_density_gcm3",
+        "permutation_importance_mean": 0.19293,
+        "permutation_importance_std": 0.00863,
+        "tree_gini_importance": 0.09451,
+        "is_static_soil_feature": true
+      },
+      {
+        "feature": "sand_pct",
+        "permutation_importance_mean": 0.14033,
+        "permutation_importance_std": 0.00553,
+        "tree_gini_importance": 0.07499,
+        "is_static_soil_feature": true
+      },
+      {
+        "feature": "soc_gkg",
+        "permutation_importance_mean": 0.08289,
+        "permutation_importance_std": 0.01168,
+        "tree_gini_importance": 0.06081,
+        "is_static_soil_feature": true
+      },
+      {
+        "feature": "wind_speed_max_ms",
+        "permutation_importance_mean": 0.05053,
+        "permutation_importance_std": 0.00585,
+        "tree_gini_importance": 0.05107,
+        "is_static_soil_feature": false
+      },
+      {
+        "feature": "root_depth_cm",
+        "permutation_importance_mean": 0.02848,
+        "permutation_importance_std": 0.00286,
+        "tree_gini_importance": 0.00441,
+        "is_static_soil_feature": true
+      },
+      {
+        "feature": "clay_pct",
+        "permutation_importance_mean": 0.0173,
+        "permutation_importance_std": 0.00251,
+        "tree_gini_importance": 0.00424,
+        "is_static_soil_feature": true
+      },
+      {
+        "feature": "silt_pct",
+        "permutation_importance_mean": 0.01709,
+        "permutation_importance_std": 0.00166,
+        "tree_gini_importance": 0.00323,
+        "is_static_soil_feature": true
+      },
+      {
+        "feature": "p_eff_mm",
+        "permutation_importance_mean": -0.0018,
+        "permutation_importance_std": 0.00752,
+        "tree_gini_importance": 0.02204,
+        "is_static_soil_feature": false
+      }
+    ],
+    "regression_deficit_M3a_enrichi_hydrique_statique": [
+      {
+        "feature": "temp_mean_c",
+        "permutation_importance_mean": 1.05976,
+        "permutation_importance_std": 0.03416,
+        "tree_gini_importance": 0.42981,
+        "is_static_soil_feature": false
+      },
+      {
+        "feature": "solar_radiation_mj",
+        "permutation_importance_mean": 0.60348,
+        "permutation_importance_std": 0.02528,
+        "tree_gini_importance": 0.08482,
+        "is_static_soil_feature": false
+      },
+      {
+        "feature": "et0_fao_mm",
+        "permutation_importance_mean": 0.36254,
+        "permutation_importance_std": 0.0113,
+        "tree_gini_importance": 0.06348,
+        "is_static_soil_feature": false
+      },
+      {
+        "feature": "humidity_mean_pct",
+        "permutation_importance_mean": 0.21002,
+        "permutation_importance_std": 0.03569,
+        "tree_gini_importance": 0.1066,
+        "is_static_soil_feature": false
+      },
+      {
+        "feature": "bulk_density_gcm3",
+        "permutation_importance_mean": 0.1327,
+        "permutation_importance_std": 0.0065,
+        "tree_gini_importance": 0.07602,
+        "is_static_soil_feature": true
+      },
+      {
+        "feature": "sand_pct",
+        "permutation_importance_mean": 0.12584,
+        "permutation_importance_std": 0.00637,
+        "tree_gini_importance": 0.08108,
+        "is_static_soil_feature": true
+      },
+      {
+        "feature": "wind_speed_max_ms",
+        "permutation_importance_mean": 0.05054,
+        "permutation_importance_std": 0.00585,
+        "tree_gini_importance": 0.05107,
+        "is_static_soil_feature": false
+      },
+      {
+        "feature": "root_depth_cm",
+        "permutation_importance_mean": 0.01903,
+        "permutation_importance_std": 0.00197,
+        "tree_gini_importance": 0.00359,
+        "is_static_soil_feature": true
+      },
+      {
+        "feature": "awc_mm",
+        "permutation_importance_mean": 0.01743,
+        "permutation_importance_std": 0.00121,
+        "tree_gini_importance": 0.00224,
+        "is_static_soil_feature": true
+      },
+      {
+        "feature": "raw_mm",
+        "permutation_importance_mean": 0.01362,
+        "permutation_importance_std": 0.00101,
+        "tree_gini_importance": 0.00214,
+        "is_static_soil_feature": true
+      },
+      {
+        "feature": "field_capacity_pct",
+        "permutation_importance_mean": 0.01215,
+        "permutation_importance_std": 0.00392,
+        "tree_gini_importance": 0.02667,
+        "is_static_soil_feature": true
+      },
+      {
+        "feature": "wilting_point_pct",
+        "permutation_importance_mean": 0.00885,
+        "permutation_importance_std": 0.00412,
+        "tree_gini_importance": 0.02009,
+        "is_static_soil_feature": true
+      },
+      {
+        "feature": "clay_pct",
+        "permutation_importance_mean": 0.00824,
+        "permutation_importance_std": 0.00123,
+        "tree_gini_importance": 0.00224,
+        "is_static_soil_feature": true
+      },
+      {
+        "feature": "theta_crit_pct",
+        "permutation_importance_mean": 0.00656,
+        "permutation_importance_std": 0.00345,
+        "tree_gini_importance": 0.01572,
+        "is_static_soil_feature": true
+      },
+      {
+        "feature": "soc_gkg",
+        "permutation_importance_mean": 0.00591,
+        "permutation_importance_std": 0.00146,
+        "tree_gini_importance": 0.01001,
+        "is_static_soil_feature": true
+      },
+      {
+        "feature": "silt_pct",
+        "permutation_importance_mean": 0.00332,
+        "permutation_importance_std": 0.00201,
+        "tree_gini_importance": 0.00238,
+        "is_static_soil_feature": true
+      },
+      {
+        "feature": "p_eff_mm",
+        "permutation_importance_mean": -0.00177,
+        "permutation_importance_std": 0.00752,
+        "tree_gini_importance": 0.02204,
+        "is_static_soil_feature": false
+      }
+    ],
+    "regression_deficit_M3b_enrichi_hydrique_era5land": [
+      {
+        "feature": "sm_root_m3m3",
+        "permutation_importance_mean": 3.5055,
+        "permutation_importance_std": 0.09113,
+        "tree_gini_importance": 0.85664,
+        "is_static_soil_feature": false
+      },
+      {
+        "feature": "raw_mm",
+        "permutation_importance_mean": 0.33022,
+        "permutation_importance_std": 0.00599,
+        "tree_gini_importance": 0.03308,
+        "is_static_soil_feature": true
+      },
+      {
+        "feature": "root_depth_cm",
+        "permutation_importance_mean": 0.27271,
+        "permutation_importance_std": 0.0049,
+        "tree_gini_importance": 0.0308,
+        "is_static_soil_feature": true
+      },
+      {
+        "feature": "awc_mm",
+        "permutation_importance_mean": 0.17759,
+        "permutation_importance_std": 0.00354,
+        "tree_gini_importance": 0.02421,
+        "is_static_soil_feature": true
+      },
+      {
+        "feature": "silt_pct",
+        "permutation_importance_mean": 0.14045,
+        "permutation_importance_std": 0.00273,
+        "tree_gini_importance": 0.02238,
+        "is_static_soil_feature": true
+      },
+      {
+        "feature": "theta_crit_pct",
+        "permutation_importance_mean": 0.00907,
+        "permutation_importance_std": 0.00038,
+        "tree_gini_importance": 0.00707,
+        "is_static_soil_feature": true
+      },
+      {
+        "feature": "clay_pct",
+        "permutation_importance_mean": 0.00606,
+        "permutation_importance_std": 0.0004,
+        "tree_gini_importance": 0.00653,
+        "is_static_soil_feature": true
+      },
+      {
+        "feature": "bulk_density_gcm3",
+        "permutation_importance_mean": 0.00426,
+        "permutation_importance_std": 0.00011,
+        "tree_gini_importance": 0.00101,
+        "is_static_soil_feature": true
+      },
+      {
+        "feature": "soc_gkg",
+        "permutation_importance_mean": 0.00295,
+        "permutation_importance_std": 0.00021,
+        "tree_gini_importance": 0.00593,
+        "is_static_soil_feature": true
+      },
+      {
+        "feature": "field_capacity_pct",
+        "permutation_importance_mean": 0.00107,
+        "permutation_importance_std": 0.00018,
+        "tree_gini_importance": 0.00422,
+        "is_static_soil_feature": true
+      },
+      {
+        "feature": "p_eff_mm",
+        "permutation_importance_mean": 0.00085,
+        "permutation_importance_std": 5e-05,
+        "tree_gini_importance": 0.00087,
+        "is_static_soil_feature": false
+      },
+      {
+        "feature": "wilting_point_pct",
+        "permutation_importance_mean": 0.00083,
+        "permutation_importance_std": 0.00015,
+        "tree_gini_importance": 0.00317,
+        "is_static_soil_feature": true
+      },
+      {
+        "feature": "solar_radiation_mj",
+        "permutation_importance_mean": 0.00078,
+        "permutation_importance_std": 6e-05,
+        "tree_gini_importance": 0.0005,
+        "is_static_soil_feature": false
+      },
+      {
+        "feature": "sand_pct",
+        "permutation_importance_mean": 0.00066,
+        "permutation_importance_std": 0.00017,
+        "tree_gini_importance": 0.0008,
+        "is_static_soil_feature": true
+      },
+      {
+        "feature": "sm_28_100cm_m3m3",
+        "permutation_importance_mean": 0.00024,
+        "permutation_importance_std": 2e-05,
+        "tree_gini_importance": 0.00154,
+        "is_static_soil_feature": false
+      },
+      {
+        "feature": "humidity_mean_pct",
+        "permutation_importance_mean": 0.00017,
+        "permutation_importance_std": 7e-05,
+        "tree_gini_importance": 0.00017,
+        "is_static_soil_feature": false
+      },
+      {
+        "feature": "sm_7_28cm_m3m3",
+        "permutation_importance_mean": 0.00014,
+        "permutation_importance_std": 2e-05,
+        "tree_gini_importance": 0.00011,
+        "is_static_soil_feature": false
+      },
+      {
+        "feature": "sm_0_7cm_m3m3",
+        "permutation_importance_mean": 8e-05,
+        "permutation_importance_std": 2e-05,
+        "tree_gini_importance": 0.00034,
+        "is_static_soil_feature": false
+      },
+      {
+        "feature": "wind_speed_max_ms",
+        "permutation_importance_mean": 2e-05,
+        "permutation_importance_std": 1e-05,
+        "tree_gini_importance": 4e-05,
+        "is_static_soil_feature": false
+      },
+      {
+        "feature": "et0_fao_mm",
+        "permutation_importance_mean": -0.00019,
+        "permutation_importance_std": 5e-05,
+        "tree_gini_importance": 0.00048,
+        "is_static_soil_feature": false
+      },
+      {
+        "feature": "temp_mean_c",
+        "permutation_importance_mean": -0.00026,
+        "permutation_importance_std": 5e-05,
+        "tree_gini_importance": 9e-05,
+        "is_static_soil_feature": false
+      }
+    ]
+  },
+  "spatial_holdout_future_test": {
+    "Agadir": {
+      "train_parcels": [
+        "Chtouka",
+        "Taroudant"
+      ],
+      "n_test": 730,
+      "feature_sets": {
+        "M1_initial_meteo": {
+          "deficit_regression": {
+            "mae": 6.87518,
+            "rmse": 8.90023,
+            "r2": -0.65233
+          }
+        },
+        "M2_enrichi_physique_sol": {
+          "deficit_regression": {
+            "mae": 7.60032,
+            "rmse": 10.37751,
+            "r2": -1.24637
+          }
+        },
+        "M3b_enrichi_hydrique_era5land": {
+          "deficit_regression": {
+            "mae": 11.26672,
+            "rmse": 12.55449,
+            "r2": -2.28771
+          }
+        }
+      }
+    },
+    "Chtouka": {
+      "train_parcels": [
+        "Agadir",
+        "Taroudant"
+      ],
+      "n_test": 730,
+      "feature_sets": {
+        "M1_initial_meteo": {
+          "deficit_regression": {
+            "mae": 20.69905,
+            "rmse": 23.06999,
+            "r2": -7.37216
+          }
+        },
+        "M2_enrichi_physique_sol": {
+          "deficit_regression": {
+            "mae": 19.25765,
+            "rmse": 22.37481,
+            "r2": -6.87519
+          }
+        },
+        "M3b_enrichi_hydrique_era5land": {
+          "deficit_regression": {
+            "mae": 8.31385,
+            "rmse": 9.19822,
+            "r2": -0.33092
+          }
+        }
+      }
+    },
+    "Taroudant": {
+      "train_parcels": [
+        "Agadir",
+        "Chtouka"
+      ],
+      "n_test": 730,
+      "feature_sets": {
+        "M1_initial_meteo": {
+          "deficit_regression": {
+            "mae": 19.64551,
+            "rmse": 20.70821,
+            "r2": -14.28271
+          }
+        },
+        "M2_enrichi_physique_sol": {
+          "deficit_regression": {
+            "mae": 25.63559,
+            "rmse": 26.36227,
+            "r2": -23.76742
+          }
+        },
+        "M3b_enrichi_hydrique_era5land": {
+          "deficit_regression": {
+            "mae": 36.8917,
+            "rmse": 37.02813,
+            "r2": -47.86284
+          }
+        }
+      }
+    }
+  },
+  "stm32_enriched_export": {
+    "header_path": "firmware_stm32\\Drivers_Custom\\Inc\\tinyml_model_souss_enriched_v2.h",
+    "header_bytes": 45749,
+    "residual_tree_nodes": 395,
+    "residual_tree_depth": 12,
+    "estimated_float_node_table_bytes_not_exported": 3160,
+    "input_buffer_float_bytes": 84,
+    "flash_budget_stm32f401re_bytes": 524288,
+    "ram_budget_stm32f401re_bytes": 98304,
+    "source_header_fits_flash_budget": true,
+    "input_buffer_fits_ram_budget": true,
+    "hardware_measurement_status": "not_measured_for_enriched_model",
+    "decision_note": "La fonction d'irrigation C applique le seuil RAW au déficit prédit; elle n'est pas un classifieur indépendant entraîné sur la cible binaire dégénérée.",
+    "resource_estimate_note": "Les octets du header sont du texte source, pas la taille du binaire lié. Le budget ne confirme pas à lui seul la compatibilité Flash/RAM; compiler l'application de production et mesurer sur NUCLEO-F401RE."
+  }
+}

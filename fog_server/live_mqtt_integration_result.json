@@ -1,0 +1,46 @@
+{
+  "test_type": "live_mqtt_mosquitto_integration",
+  "phase1_normal": {
+    "cloud_stored_cycles": 3,
+    "edge_requests_sent": {
+      "Chtouka": 6,
+      "Taroudant": 6,
+      "Agadir": 6
+    },
+    "edge_allocations_received": {
+      "Chtouka": 6,
+      "Taroudant": 6,
+      "Agadir": 6
+    }
+  },
+  "phase2_cloud_outage": {
+    "fog_cloud_online_during_outage": false,
+    "fog_buffered_cycles_during_outage": 3,
+    "cloud_sync_time_ms": 22.4,
+    "fog_pending_buffer_after_sync": 0,
+    "cloud_stored_cycles_after_sync": 6
+  },
+  "phase3_fog_outage": {
+    "edge_autonomous_decisions": {
+      "Chtouka": 3,
+      "Taroudant": 3,
+      "Agadir": 3
+    },
+    "edge_queued_during_fog_outage": {
+      "Chtouka": 3,
+      "Taroudant": 3,
+      "Agadir": 3
+    },
+    "edge_flushed_after_reconnect": {
+      "Chtouka": 3,
+      "Taroudant": 3,
+      "Agadir": 3
+    },
+    "edge_pending_outbox_after_sync": {
+      "Chtouka": 0,
+      "Taroudant": 0,
+      "Agadir": 0
+    },
+    "fog_recovery_and_sync_time_ms": 938.88
+  }
+}

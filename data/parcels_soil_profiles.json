@@ -1,0 +1,458 @@
+{
+  "Chtouka": {
+    "summary": {
+      "parcel": "Chtouka",
+      "parcel_id": "parcel_chtouka",
+      "zone": "Périmètre maraîcher Chtouka-Biougra (Belfaa / Biougra)",
+      "latitude": 30.185,
+      "longitude": -9.395,
+      "coordinate_status": "representative_point_to_be_confirmed_on_field",
+      "crop": "Tomate maraîchère",
+      "kc": 0.85,
+      "root_depth_cm": 60.0,
+      "depletion_p": 0.45,
+      "role_edge": "Instance logicielle / Conteneur Docker Edge #2",
+      "sand_pct": 46.825,
+      "silt_pct": 28.3083,
+      "clay_pct": 24.85,
+      "bulk_density_gcm3": 1.5792,
+      "soc_gkg": 4.8167,
+      "organic_matter_pct": 0.83,
+      "ph_h2o": 7.9167,
+      "soilgrids_fc_33kpa_pct": 27.8333,
+      "soilgrids_wp_1500kpa_pct": 13.9167,
+      "openlandmap_fc_33kpa_pct": 30.0,
+      "openlandmap_bd_gcm3": 1.5875,
+      "openlandmap_sand_pct": 42.5,
+      "openlandmap_soc_gkg": 0.0,
+      "saxton_rawls_fc_pct": 27.23,
+      "saxton_rawls_wp_pct": 15.43,
+      "field_capacity_pct": 28.92,
+      "wilting_point_pct": 13.92,
+      "theta_crit_pct": 22.17,
+      "awc_pct": 15.0,
+      "awc_mm": 90.0,
+      "raw_mm": 40.5
+    },
+    "soilgrids_by_depth": {
+      "bdod": {
+        "units": "kg/dm³",
+        "d_factor": 100,
+        "depths": {
+          "0-5cm": 1.5,
+          "5-15cm": 1.54,
+          "15-30cm": 1.57,
+          "30-60cm": 1.61,
+          "60-100cm": 1.62
+        }
+      },
+      "clay": {
+        "units": "%",
+        "d_factor": 10,
+        "depths": {
+          "0-5cm": 24.3,
+          "5-15cm": 24.3,
+          "15-30cm": 24.9,
+          "30-60cm": 25.1,
+          "60-100cm": 25.5
+        }
+      },
+      "phh2o": {
+        "units": "-",
+        "d_factor": 10,
+        "depths": {
+          "0-5cm": 7.7,
+          "5-15cm": 7.8,
+          "15-30cm": 7.9,
+          "30-60cm": 8.0,
+          "60-100cm": 8.0
+        }
+      },
+      "sand": {
+        "units": "%",
+        "d_factor": 10,
+        "depths": {
+          "0-5cm": 48.3,
+          "5-15cm": 47.4,
+          "15-30cm": 46.8,
+          "30-60cm": 46.4,
+          "60-100cm": 48.5
+        }
+      },
+      "silt": {
+        "units": "%",
+        "d_factor": 10,
+        "depths": {
+          "0-5cm": 27.4,
+          "5-15cm": 28.2,
+          "15-30cm": 28.3,
+          "30-60cm": 28.5,
+          "60-100cm": 26.0
+        }
+      },
+      "soc": {
+        "units": "g/kg",
+        "d_factor": 10,
+        "depths": {
+          "0-5cm": 11.2,
+          "5-15cm": 6.2,
+          "15-30cm": 5.0,
+          "30-60cm": 3.2,
+          "60-100cm": 2.6
+        }
+      },
+      "wv0033": {
+        "units": "10-2 cm³/cm³",
+        "d_factor": 10,
+        "depths": {
+          "0-5cm": 26.8,
+          "5-15cm": 26.7,
+          "15-30cm": 27.0,
+          "30-60cm": 28.8,
+          "60-100cm": 29.0
+        }
+      },
+      "wv1500": {
+        "units": "10-2 cm³/cm³",
+        "d_factor": 10,
+        "depths": {
+          "0-5cm": 11.6,
+          "5-15cm": 12.3,
+          "15-30cm": 12.8,
+          "30-60cm": 15.4,
+          "60-100cm": 15.2
+        }
+      }
+    },
+    "openlandmap_by_depth": {
+      "fc_33kpa_pct": {
+        "b0cm": 29.0,
+        "b30cm": 30.0,
+        "b60cm": 31.0,
+        "b100cm": 30.0
+      },
+      "bulk_density_gcm3": {
+        "b0cm": 1.54,
+        "b30cm": 1.6,
+        "b60cm": 1.61,
+        "b100cm": 1.62
+      },
+      "sand_pct": {
+        "b0cm": 43.0,
+        "b60cm": 42.0,
+        "b100cm": 43.0
+      },
+      "soc_gkg": {
+        "b0cm": 0.0,
+        "b30cm": 0.0,
+        "b60cm": 0.0,
+        "b100cm": 0.0
+      }
+    },
+    "geospatial_note": "Valeurs issues des bases géospatiales SoilGrids v2.0 (ISRIC, 250 m) et OpenLandMap (OpenGeoHub, 250 m). Ce sont des estimations spatiales et non des analyses physico-chimiques in situ."
+  },
+  "Taroudant": {
+    "summary": {
+      "parcel": "Taroudant",
+      "parcel_id": "parcel_taroudant",
+      "zone": "Zone agrumicole de Taroudant (Sebt El Guerdane)",
+      "latitude": 30.435,
+      "longitude": -8.975,
+      "coordinate_status": "representative_point_to_be_confirmed_on_field",
+      "crop": "Agrumes (Orangers)",
+      "kc": 0.75,
+      "root_depth_cm": 100.0,
+      "depletion_p": 0.5,
+      "role_edge": "Nœud Edge physique STM32 NUCLEO-F401RE",
+      "sand_pct": 47.405,
+      "silt_pct": 32.43,
+      "clay_pct": 20.125,
+      "bulk_density_gcm3": 1.5775,
+      "soc_gkg": 4.54,
+      "organic_matter_pct": 0.783,
+      "ph_h2o": 7.805,
+      "soilgrids_fc_33kpa_pct": 27.8,
+      "soilgrids_wp_1500kpa_pct": 13.495,
+      "openlandmap_fc_33kpa_pct": 26.75,
+      "openlandmap_bd_gcm3": 1.552,
+      "openlandmap_sand_pct": 47.0,
+      "openlandmap_soc_gkg": 2.25,
+      "saxton_rawls_fc_pct": 24.62,
+      "saxton_rawls_wp_pct": 12.66,
+      "field_capacity_pct": 27.27,
+      "wilting_point_pct": 13.49,
+      "theta_crit_pct": 20.38,
+      "awc_pct": 13.78,
+      "awc_mm": 137.8,
+      "raw_mm": 68.9
+    },
+    "soilgrids_by_depth": {
+      "bdod": {
+        "units": "kg/dm³",
+        "d_factor": 100,
+        "depths": {
+          "0-5cm": 1.49,
+          "5-15cm": 1.52,
+          "15-30cm": 1.56,
+          "30-60cm": 1.59,
+          "60-100cm": 1.6
+        }
+      },
+      "clay": {
+        "units": "%",
+        "d_factor": 10,
+        "depths": {
+          "0-5cm": 19.1,
+          "5-15cm": 19.3,
+          "15-30cm": 19.0,
+          "30-60cm": 19.7,
+          "60-100cm": 21.2
+        }
+      },
+      "phh2o": {
+        "units": "-",
+        "d_factor": 10,
+        "depths": {
+          "0-5cm": 7.6,
+          "5-15cm": 7.7,
+          "15-30cm": 7.7,
+          "30-60cm": 7.8,
+          "60-100cm": 7.9
+        }
+      },
+      "sand": {
+        "units": "%",
+        "d_factor": 10,
+        "depths": {
+          "0-5cm": 45.8,
+          "5-15cm": 46.3,
+          "15-30cm": 46.7,
+          "30-60cm": 47.2,
+          "60-100cm": 48.3
+        }
+      },
+      "silt": {
+        "units": "%",
+        "d_factor": 10,
+        "depths": {
+          "0-5cm": 35.1,
+          "5-15cm": 34.4,
+          "15-30cm": 34.3,
+          "30-60cm": 33.1,
+          "60-100cm": 30.4
+        }
+      },
+      "soc": {
+        "units": "g/kg",
+        "d_factor": 10,
+        "depths": {
+          "0-5cm": 12.4,
+          "5-15cm": 7.4,
+          "15-30cm": 8.0,
+          "30-60cm": 3.4,
+          "60-100cm": 2.4
+        }
+      },
+      "wv0033": {
+        "units": "10-2 cm³/cm³",
+        "d_factor": 10,
+        "depths": {
+          "0-5cm": 26.3,
+          "5-15cm": 26.4,
+          "15-30cm": 27.1,
+          "30-60cm": 28.2,
+          "60-100cm": 28.3
+        }
+      },
+      "wv1500": {
+        "units": "10-2 cm³/cm³",
+        "d_factor": 10,
+        "depths": {
+          "0-5cm": 11.9,
+          "5-15cm": 12.1,
+          "15-30cm": 12.8,
+          "30-60cm": 13.9,
+          "60-100cm": 14.0
+        }
+      }
+    },
+    "openlandmap_by_depth": {
+      "fc_33kpa_pct": {
+        "b0cm": 25.0,
+        "b30cm": 26.0,
+        "b60cm": 28.0,
+        "b100cm": 27.0
+      },
+      "bulk_density_gcm3": {
+        "b0cm": 1.52,
+        "b30cm": 1.54,
+        "b60cm": 1.56,
+        "b100cm": 1.58
+      },
+      "sand_pct": {
+        "b0cm": 48.0,
+        "b60cm": 46.0,
+        "b100cm": 48.0
+      },
+      "soc_gkg": {
+        "b0cm": 5.0,
+        "b30cm": 5.0,
+        "b60cm": 0.0,
+        "b100cm": 0.0
+      }
+    },
+    "geospatial_note": "Valeurs issues des bases géospatiales SoilGrids v2.0 (ISRIC, 250 m) et OpenLandMap (OpenGeoHub, 250 m). Ce sont des estimations spatiales et non des analyses physico-chimiques in situ."
+  },
+  "Agadir": {
+    "summary": {
+      "parcel": "Agadir",
+      "parcel_id": "parcel_agadir",
+      "zone": "Vallée agricole du Souss (Aït Melloul / Ouled Dahou)",
+      "latitude": 30.345,
+      "longitude": -9.455,
+      "coordinate_status": "representative_point_to_be_confirmed_on_field",
+      "crop": "Maraîchage diversifié (Poivron / Tomate)",
+      "kc": 0.85,
+      "root_depth_cm": 60.0,
+      "depletion_p": 0.45,
+      "role_edge": "Instance logicielle / Conteneur Docker Edge #3",
+      "sand_pct": 47.4417,
+      "silt_pct": 30.2833,
+      "clay_pct": 22.2667,
+      "bulk_density_gcm3": 1.5467,
+      "soc_gkg": 7.2833,
+      "organic_matter_pct": 1.256,
+      "ph_h2o": 7.8417,
+      "soilgrids_fc_33kpa_pct": 30.4833,
+      "soilgrids_wp_1500kpa_pct": 13.925,
+      "openlandmap_fc_33kpa_pct": 29.5,
+      "openlandmap_bd_gcm3": 1.6025,
+      "openlandmap_sand_pct": 40.5,
+      "openlandmap_soc_gkg": 6.25,
+      "saxton_rawls_fc_pct": 26.21,
+      "saxton_rawls_wp_pct": 14.2,
+      "field_capacity_pct": 29.99,
+      "wilting_point_pct": 13.93,
+      "theta_crit_pct": 22.76,
+      "awc_pct": 16.06,
+      "awc_mm": 96.36,
+      "raw_mm": 43.36
+    },
+    "soilgrids_by_depth": {
+      "bdod": {
+        "units": "kg/dm³",
+        "d_factor": 100,
+        "depths": {
+          "0-5cm": 1.45,
+          "5-15cm": 1.49,
+          "15-30cm": 1.55,
+          "30-60cm": 1.58,
+          "60-100cm": 1.6
+        }
+      },
+      "clay": {
+        "units": "%",
+        "d_factor": 10,
+        "depths": {
+          "0-5cm": 19.3,
+          "5-15cm": 22.1,
+          "15-30cm": 22.3,
+          "30-60cm": 22.8,
+          "60-100cm": 22.3
+        }
+      },
+      "phh2o": {
+        "units": "-",
+        "d_factor": 10,
+        "depths": {
+          "0-5cm": 7.7,
+          "5-15cm": 7.8,
+          "15-30cm": 7.8,
+          "30-60cm": 7.9,
+          "60-100cm": 8.0
+        }
+      },
+      "sand": {
+        "units": "%",
+        "d_factor": 10,
+        "depths": {
+          "0-5cm": 49.1,
+          "5-15cm": 47.4,
+          "15-30cm": 47.0,
+          "30-60cm": 47.4,
+          "60-100cm": 47.9
+        }
+      },
+      "silt": {
+        "units": "%",
+        "d_factor": 10,
+        "depths": {
+          "0-5cm": 31.5,
+          "5-15cm": 30.5,
+          "15-30cm": 30.7,
+          "30-60cm": 29.8,
+          "60-100cm": 29.7
+        }
+      },
+      "soc": {
+        "units": "g/kg",
+        "d_factor": 10,
+        "depths": {
+          "0-5cm": 12.7,
+          "5-15cm": 9.0,
+          "15-30cm": 10.3,
+          "30-60cm": 4.3,
+          "60-100cm": 5.0
+        }
+      },
+      "wv0033": {
+        "units": "10-2 cm³/cm³",
+        "d_factor": 10,
+        "depths": {
+          "0-5cm": 29.3,
+          "5-15cm": 29.2,
+          "15-30cm": 29.9,
+          "30-60cm": 31.4,
+          "60-100cm": 31.9
+        }
+      },
+      "wv1500": {
+        "units": "10-2 cm³/cm³",
+        "d_factor": 10,
+        "depths": {
+          "0-5cm": 12.3,
+          "5-15cm": 12.6,
+          "15-30cm": 13.0,
+          "30-60cm": 15.1,
+          "60-100cm": 15.3
+        }
+      }
+    },
+    "openlandmap_by_depth": {
+      "fc_33kpa_pct": {
+        "b0cm": 28.0,
+        "b30cm": 30.0,
+        "b60cm": 30.0,
+        "b100cm": 30.0
+      },
+      "bulk_density_gcm3": {
+        "b0cm": 1.56,
+        "b30cm": 1.61,
+        "b60cm": 1.63,
+        "b100cm": 1.65
+      },
+      "sand_pct": {
+        "b0cm": 41.0,
+        "b60cm": 40.0,
+        "b100cm": 41.0
+      },
+      "soc_gkg": {
+        "b0cm": 10.0,
+        "b30cm": 5.0,
+        "b60cm": 5.0,
+        "b100cm": 0.0
+      }
+    },
+    "geospatial_note": "Valeurs issues des bases géospatiales SoilGrids v2.0 (ISRIC, 250 m) et OpenLandMap (OpenGeoHub, 250 m). Ce sont des estimations spatiales et non des analyses physico-chimiques in situ."
+  }
+}

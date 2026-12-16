@@ -56,11 +56,28 @@ La cible `water_required` est définie par `max(0, 0.85 × ET₀ − pluie effic
 +------------------------------------------------------------------------+
 |                  4. FOG COMPUTING, BENCHMARK & SUPERVISION             |
 |  - Broker MQTT local (Eclipse Mosquitto)                               |
-|  - Tableau de bord de supervision temps réel (Node-RED)                |
-|  - Benchmarks multi-scénarios et expérience de réseau simulée          |
-|  - Pas de couche Cloud déployée dans le dépôt                          |
+|  - Fog Coordinator : priorités, politiques et allocation d'eau         |
+|  - Décisions Edge autonomes et mise en tampon SQLite hors ligne       |
+|  - Tableau de bord Node-RED et benchmarks multi-scénarios              |
++-----------------------------------+------------------------------------+
+                                    |
+                                    v
++------------------------------------------------------------------------+
+|                      5. CLOUD (SERVICE OPTIONNEL)                      |
+|  - API HTTP et stockage historique SQLite                              |
+|  - Synchronisation des résumés Fog après reconnexion                   |
+|  - La coordination Fog ne dépend pas de la disponibilité du Cloud      |
 +------------------------------------------------------------------------+
 ```
+
+### Améliorations Edge/Fog et données sol
+
+- `data/souss_parcels_enriched_era5land.csv` contient 10 956 lignes quotidiennes pour trois parcelles logicielles (2015–2024). Les couches d'humidité proviennent d'ERA5-Land via Open-Meteo; les propriétés SoilGrids/OpenLandMap sont statiques par point de référence et ne sont pas des mesures quotidiennes.
+- Les trois coordonnées ne sont pas des relevés GPS vérifiés et les superficies réelles n'ont pas été fournies. La simulation suppose donc **1 ha par parcelle**; confirmer coordonnées, limites et hectares avant toute interprétation agronomique.
+- Le Fog convertit les demandes en volumes (`1 mm × 1 ha = 10 m³`) et compare FIFO, proportionnel, priorité stricte et priorité pondérée. Les décisions incluent accusés de réception; en panne Fog, l'Edge applique son secours local et synchronise un rapport d'exécution qui ne peut pas être réalloué.
+- Le modèle enrichi prédit le déficit hydrique continu à J+1. Sur le test temporel 2023–2024, M3b (arbre résiduel) atteint MAE `0,367 mm`, RMSE `0,966 mm`, contre `0,369 mm` et `1,202 mm` pour la persistance. La cible binaire est non évaluable (2 190 positifs sur 2 190); le test spatial en laissant une parcelle de côté montre une généralisation insuffisante. Ne pas présenter ces résultats comme une validation terrain.
+- Les résultats reproductibles sont conservés dans `ai_model/evaluation_enriched_soil_v2.json`, `firmware_stm32/Drivers_Custom/Inc/tinyml_model_souss_enriched_v2.h` et `fog_server/simulation_results_v3.json` (avec les CSV de synthèse v3). Les fichiers d'expérience antérieurs ne sont pas remplacés.
+- Reproduire : `python .\ai_model\train_enriched_soil_model.py` puis `python .\fog_server\simulate_edge_fog_cloud.py`. L'évaluation complète, les formules de métriques, les comparaisons de scénarios et les limites sont détaillées dans [`docs/evaluation_et_plan_ameliorations.md`](docs/evaluation_et_plan_ameliorations.md).
 
 ### État des résultats
 
@@ -71,7 +88,8 @@ La cible `water_required` est définie par `max(0, 0.85 × ET₀ − pluie effic
 - La validation sur NUCLEO-F401RE à 84 MHz a donné 0 erreur de quantification et de prédiction, 55/65 cycles d'inférence moyens/max et 676/730 cycles pour le pipeline. Tailles du programme de banc complet : Debug 25 020 octets Flash et 1 680 octets RAM statique; Release 21 416 octets Flash et 1 680 octets RAM statique. Ces sommes incluent le banc et ses vecteurs, pas seulement TinyML.
 - Le benchmark compare horaire fixe, seuil d'humidité, règle directe, stratégie Edge ET₀ et arbre TinyML dans trois scénarios synthétiques, sur plusieurs graines. Eau, stress et arrosages sont des sorties simulées; les montants MAD reposent sur un prix hypothétique.
 - Le broker de démonstration autorise les connexions anonymes. Garder cette configuration sur un réseau isolé de TP, ou ajouter authentification et ACL avant tout déploiement partagé.
-- La couche Fog publie une supervision opérationnelle (`souss/fog/health`) et des agrégats périodiques météo/sol (`souss/fog/summary`) ; un futur consommateur Cloud pourra traiter ces résumés sans recevoir chaque mesure brute. La couche Cloud n'est pas déployée dans ce prototype.
+- `fog_server/fog_coordinator.py` implémente la coordination des demandes et quatre politiques d'allocation (FIFO, proportionnelle, priorité stricte et priorité pondérée). Les décisions et rapports Edge sont mis en tampon localement pour synchronisation ultérieure vers le service Cloud optionnel de `cloud_server/`.
+- Lors d'une panne Fog, un Edge exécute sa stratégie autonome et synchronise ensuite un rapport d'exécution non ré-allouable. Les tests unitaires associés se lancent avec `python .\fog_server\test_edge_fallback_sync.py`; ils ne remplacent pas un test MQTT de bout en bout ni une validation sur matériel.
 - Pour une évaluation détaillée et un plan d'amélioration aligné sur le cours, voir [`docs/evaluation_et_plan_ameliorations.md`](docs/evaluation_et_plan_ameliorations.md).
 - Réacquisition ERA5 : `python data/download_copernicus_souss.py`. Après installation des dépendances de `ai_model/requirements.txt`, entraîner avec `python ai_model/train_souss_model.py`, puis générer l'int8 et ses vecteurs de parité avec `python ai_model/quantize_tree_int8.py`. Expériences : `python fog_server/benchmark_multi_scenarios.py` et `python fog_server/edge_fog_experiment.py`.
 
